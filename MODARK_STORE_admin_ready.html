@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MODARK STORE | لوحة الإدارة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--ink:#211e1b;--muted:#77716a;--line:#e8e1d8;--accent:#a85f35;--dark:#211e1b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.top{background:var(--dark);color:#fff;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.7px}.brand small{display:block;color:#c8b9ad;font-weight:400;letter-spacing:0;font-size:12px}
+.wrap{max-width:1100px;margin:28px auto;padding:0 16px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 26px #3926150b}
+.login{max-width:440px;margin:8vh auto}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}label{font-size:13px;font-weight:650;display:block;margin:12px 0 6px}
+.btn{border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:#fff;font-weight:700}.btn.secondary{background:#eee8e1;color:var(--ink)}.btn.danger{background:#a83232}.btn:disabled{opacity:.55;cursor:wait}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{padding:17px;border:1px solid var(--line);border-radius:14px;background:#fbfaf8}.stat b{font-size:24px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.products{display:grid;gap:10px}.product{display:flex;gap:12px;align-items:center;border:1px solid var(--line);padding:10px;border-radius:13px}
+.thumb{width:74px;height:74px;object-fit:cover;border-radius:10px;background:#eee8e1}.product .meta{flex:1;min-width:0}.product .meta b{display:block}.product .meta small{color:var(--muted)}
+.preview{width:100%;max-height:220px;object-fit:contain;background:#f4f1ec;border-radius:12px;margin-top:10px}
+.notice{padding:12px 14px;background:#f5eee7;border-radius:10px;color:#6d482f;font-size:13px;line-height:1.7;margin:12px 0}
+#status{margin-top:12px;font-size:13px;white-space:pre-wrap}
+@media(max-width:560px){.wrap{margin:16px auto}.panel{padding:16px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.product{align-items:flex-start}.top{padding:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">MODARK STORE <small>لوحة إدارة المتجر</small></div><button id="logout" class="btn secondary hidden">تسجيل الخروج</button></header>
+<main class="wrap">
+<section id="setup" class="panel">
+<h2>إعداد الاتصال بقاعدة البيانات</h2>
+<p class="muted">أدخل بيانات مشروع Supabase. ستُحفظ في هذا المتصفح فقط. لا تضع مفتاح service_role هنا أبداً.</p>
+<div class="notice">استعمل Project URL و anon/public key من إعدادات مشروع Supabase. يجب تفعيل سياسات RLS كما هو موضح في دليل الإعداد.</div>
+<label>Supabase Project URL</label><input id="url" placeholder="https://xxxx.supabase.co">
+<label>Supabase anon / publishable key</label><input id="key" placeholder="sb_publishable_... أو anon key">
+<div class="actions"><button id="connect" class="btn">حفظ والاتصال</button></div><div id="setupMsg" id="status"></div>
+</section>
+
+<section id="login" class="panel login hidden">
+<h2>تسجيل دخول الإدارة</h2><p class="muted">استخدم البريد وكلمة المرور المسجلين في Supabase Auth.</p>
+<label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+<label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+<div class="actions"><button id="signin" class="btn">دخول</button></div><div id="loginMsg" class="muted"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="head"><div><h2 style="margin:0">إدارة المنتجات</h2><p class="muted">إضافة المنتجات وتحديثها في قاعدة البيانات.</p></div><button id="new" class="btn">+ إضافة منتج</button></div>
+<div class="stats"><div class="stat">عدد المنتجات<b id="total">0</b></div><div class="stat">المتوفرة<b id="available">0</b></div></div>
+<div class="grid">
+<section class="panel">
+<h3 id="formTitle" style="margin-top:0">منتج جديد</h3>
+<form id="productForm">
+<input type="hidden" id="pid">
+<div class="formgrid">
+<div class="full"><label>اسم المنتج</label><input id="name" required maxlength="100" placeholder="مثال: سنيكرز أبيض"></div>
+<div><label>الفئة</label><select id="category"><option value="men">رجال</option><option value="women">نساء</option><option value="kids">أطفال</option><option value="acc">إكسسوارات</option></select></div>
+<div><label>السعر (درهم)</label><input id="price" type="number" min="0" step="0.01" required></div>
+<div><label>السعر القديم (اختياري)</label><input id="oldPrice" type="number" min="0" step="0.01"></div>
+<div><label>المقاسات (مثال: 40,41,42)</label><input id="sizes" placeholder="40,41,42"></div>
+<div class="full"><label>وصف المنتج</label><textarea id="description" rows="3" placeholder="وصف مختصر للمنتج"></textarea></div>
+<div class="full"><label>صورة المنتج</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp"><img id="preview" class="preview hidden" alt="معاينة الصورة"></div>
+<div><label><input id="stock" type="checkbox" checked style="width:auto"> متوفر</label></div>
+<div><label><input id="featured" type="checkbox" style="width:auto"> الأكثر مبيعاً</label></div>
+</div>
+<div class="actions"><button class="btn" id="save" type="submit">حفظ المنتج</button><button class="btn secondary" id="cancel" type="button">إلغاء</button></div>
+</form><div id="formMsg" class="muted"></div>
+</section>
+<section class="panel">
+<div class="head"><h3 style="margin:0">المنتجات الحالية</h3><button id="refresh" class="btn secondary">تحديث</button></div>
+<div id="productList" class="products"><p class="muted">سجّل الدخول لتحميل المنتجات.</p></div>
+</section>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DEFAULT_SB_URL="https://eivxmuchexrknypjagrk.supabase.co";
+const DEFAULT_SB_KEY="sb_publishable_ByeATJnx-oE4LKTJN6PmVg_BwiYvdJW";
+let client=null, currentImage=null, rows=[];
+function msg(id,text){$(id).textContent=text}
+function config(){return {url:localStorage.getItem("modark_sb_url")||DEFAULT_SB_URL,key:localStorage.getItem("modark_sb_key")||DEFAULT_SB_KEY}}
+function startClient(){
+ const c=config(); if(!c.url||!c.key){$("setup").classList.remove("hidden");$("login").classList.add("hidden");return}
+ client=window.supabase.createClient(c.url,c.key);
+ $("setup").classList.add("hidden"); $("login").classList.remove("hidden");
+ client.auth.getSession().then(({data})=>{if(data.session)showDashboard()});
+}
+$("connect").onclick=()=>{
+ const url=$("url").value.trim(),key=$("key").value.trim();
+ if(!/^https:\/\/.+\.supabase\.co$/.test(url)||!key){msg("setupMsg","تحقق من Project URL والمفتاح.");return}
+ localStorage.setItem("modark_sb_url",url);localStorage.setItem("modark_sb_key",key);startClient();
+};
+$("signin").onclick=async()=>{
+ msg("loginMsg","جارٍ تسجيل الدخول...");
+ const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ msg("loginMsg",error?error.message:"تم الدخول."); if(!error)showDashboard();
+};
+$("logout").onclick=async()=>{await client.auth.signOut();$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden")};
+async function showDashboard(){
+ const {data:{session}}=await client.auth.getSession();if(!session)return;
+ $("login").classList.add("hidden");$("setup").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");await loadProducts();
+}
+async function loadProducts(){
+ const {data,error}=await client.from("products").select("*").order("created_at",{ascending:false});
+ if(error){$("productList").textContent="تعذر تحميل المنتجات: "+error.message;return}
+ rows=data||[];$("total").textContent=rows.length;$("available").textContent=rows.filter(x=>x.available!==false).length;
+ $("productList").innerHTML=rows.map(x=>`<article class="product">
+ ${x.image_url?`<img class="thumb" src="${esc(x.image_url)}" alt="">`:'<div class="thumb"></div>'}
+ <div class="meta"><b>${esc(x.name)}</b><small>${Number(x.price||0)} درهم · ${esc(x.category||"")}</small></div>
+ <button class="btn secondary" data-edit="${x.id}">تعديل</button><button class="btn danger" data-delete="${x.id}">حذف</button>
+ </article>`).join("")||'<p class="muted">لا توجد منتجات بعد.</p>';
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("productList").onclick=async e=>{
+ const edit=e.target.dataset.edit,del=e.target.dataset.delete;
+ if(edit){const x=rows.find(p=>String(p.id)===String(edit));if(!x)return;
+ $("pid").value=x.id;$("name").value=x.name||"";$("category").value=x.category||"men";$("price").value=x.price??"";$("oldPrice").value=x.old_price??"";$("sizes").value=Array.isArray(x.sizes)?x.sizes.join(","):x.sizes||"";$("description").value=x.description||"";$("stock").checked=x.available!==false;$("featured").checked=!!x.featured;currentImage=x.image_url||null;$("preview").src=currentImage||"";$("preview").classList.toggle("hidden",!currentImage);$("formTitle").textContent="تعديل المنتج";window.scrollTo({top:0,behavior:"smooth"});}
+ if(del&&confirm("هل تريد حذف هذا المنتج؟")){const {error}=await client.from("products").delete().eq("id",del);msg("formMsg",error?error.message:"تم حذف المنتج.");await loadProducts()}
+};
+$("image").onchange=()=>{const f=$("image").files[0];if(!f)return;const u=URL.createObjectURL(f);$("preview").src=u;$("preview").classList.remove("hidden")};
+$("new").onclick=resetForm;$("cancel").onclick=resetForm;
+function resetForm(){$("productForm").reset();$("pid").value="";currentImage=null;$("preview").classList.add("hidden");$("formTitle").textContent="منتج جديد";msg("formMsg","")}
+$("productForm").onsubmit=async e=>{
+ e.preventDefault();$("save").disabled=true;msg("formMsg","جارٍ حفظ المنتج...");
+ try{
+  let imageUrl=currentImage;const file=$("image").files[0];
+  if(file){
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("صيغة الصورة غير مدعومة.");
+   if(file.size>5*1024*1024)throw Error("حجم الصورة يجب ألا يتجاوز 5MB.");
+   const ext=file.name.split(".").pop().toLowerCase(),path=`${crypto.randomUUID()}.${ext}`;
+   const {error:upErr}=await client.storage.from("product-images").upload(path,file,{upsert:true,contentType:file.type});
+   if(upErr)throw upErr;
+   const {data}=client.storage.from("product-images").getPublicUrl(path);imageUrl=data.publicUrl;
+  }
+  const record={name:$("name").value.trim(),category:$("category").value,price:Number($("price").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,sizes:$("sizes").value.split(",").map(x=>x.trim()).filter(Boolean),description:$("description").value.trim(),image_url:imageUrl,available:$("stock").checked,featured:$("featured").checked};
+  const id=$("pid").value;const result=id?await client.from("products").update(record).eq("id",id):await client.from("products").insert(record);
+  if(result.error)throw result.error;msg("formMsg","تم حفظ المنتج بنجاح.");resetForm();await loadProducts();
+ }catch(err){msg("formMsg","لم يتم الحفظ: "+(err.message||"خطأ غير معروف"))}
+ finally{$("save").disabled=false}
+};
+$("refresh").onclick=loadProducts;
+startClient();
+</script>
+</body>
+</html>
