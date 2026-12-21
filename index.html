@@ -260,7 +260,13 @@ var m="طلب جديد 🛒\n"+cart.map(function(c){return "• "+prod(c.id).n+(
 window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank");
 cart=[];cr();f.reset();$("drawer").classList.remove("open")};
 route();cr();applyLanguage();
-new MutationObserver(function(){applyLanguage();}).observe(document.body,{childList:true,subtree:true,characterData:true});
+// Prevent the translation observer from reacting to its own DOM updates.
+var languageObserver = new MutationObserver(function(){
+  languageObserver.disconnect();
+  try { applyLanguage(); }
+  finally { languageObserver.observe(document.body,{childList:true,subtree:true,characterData:true}); }
+});
+languageObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
 
 // تحميل منتجات Supabase عند إعداد الاتصال؛ تبقى المنتجات التجريبية كخطة بديلة.
 async function loadCloudProducts(){
