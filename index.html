@@ -284,7 +284,7 @@ var m="🛒 طلب جديد من MODARK STORE\n\n"+
 "تفاصيل المنتجات:\n"+
 cart.map(function(c,i){
  var x=prod(c.id);
- return (i+1)+") "+x.n+"\n"+
+ return x.n+"\n"+
         "   المقاس: "+(c.s==="-"?"مقاس موحد":c.s)+"\n"+
         "   الكمية: "+c.q+" قطعة\n"+
         "   ثمن الوحدة: "+x.p+" درهم\n"+
