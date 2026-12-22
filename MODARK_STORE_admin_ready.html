@@ -24,7 +24,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}label{font-si
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .products{display:grid;gap:10px}.product{display:flex;gap:12px;align-items:center;border:1px solid var(--line);padding:10px;border-radius:13px}
 .thumb{width:74px;height:74px;object-fit:cover;border-radius:10px;background:#eee8e1}.product .meta{flex:1;min-width:0}.product .meta b{display:block}.product .meta small{color:var(--muted)}
-.preview{width:100%;max-height:220px;object-fit:contain;background:#f4f1ec;border-radius:12px;margin-top:10px}
+.preview{width:100%;max-height:220px;object-fit:contain;background:#f4f1ec;border-radius:12px;margin-top:10px}.image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin-top:12px}.image-item{border:1px solid var(--line);border-radius:12px;padding:7px;background:#fbfaf8}.image-item img{width:100%;height:95px;object-fit:contain;background:#f4f1ec;border-radius:8px}.image-item button{width:100%;margin-top:6px;padding:6px;border:0;border-radius:7px;background:#eee8e1;color:var(--ink);font-size:12px}.image-item.main{border:2px solid var(--accent)}
 .notice{padding:12px 14px;background:#f5eee7;border-radius:10px;color:#6d482f;font-size:13px;line-height:1.7;margin:12px 0}
 #status{margin-top:12px;font-size:13px;white-space:pre-wrap}
 @media(max-width:560px){.wrap{margin:16px auto}.panel{padding:16px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.product{align-items:flex-start}.top{padding:14px}}
@@ -64,7 +64,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}label{font-si
 <div><label>السعر القديم (اختياري)</label><input id="oldPrice" type="number" min="0" step="0.01"></div>
 <div><label>المقاسات (مثال: 40,41,42)</label><input id="sizes" placeholder="40,41,42"></div>
 <div class="full"><label>وصف المنتج</label><textarea id="description" rows="3" placeholder="وصف مختصر للمنتج"></textarea></div>
-<div class="full"><label>صورة المنتج</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp"><img id="preview" class="preview hidden" alt="معاينة الصورة"></div>
+<div class="full"><label>صور المنتج (يمكن اختيار عدة صور دفعة واحدة)</label>
+<input id="images" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+<p class="muted">اختر عدة صور من الهاتف مرة واحدة. اضغط على صورة لتعيينها كصورة رئيسية، ويمكنك حذف الصور قبل الحفظ.</p>
+<div id="imageGrid" class="image-grid"></div></div>
 <div><label><input id="stock" type="checkbox" checked style="width:auto"> متوفر</label></div>
 <div><label><input id="featured" type="checkbox" style="width:auto"> الأكثر مبيعاً</label></div>
 </div>
@@ -82,7 +85,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}label{font-si
 const $=id=>document.getElementById(id);
 const DEFAULT_SB_URL="https://eivxmuchexrknypjagrk.supabase.co";
 const DEFAULT_SB_KEY="sb_publishable_ByeATJnx-oE4LKTJN6PmVg_BwiYvdJW";
-let client=null, currentImage=null, rows=[];
+let client=null, currentImages=[], selectedFiles=[], rows=[];
 function msg(id,text){$(id).textContent=text}
 function config(){return {url:localStorage.getItem("modark_sb_url")||DEFAULT_SB_URL,key:localStorage.getItem("modark_sb_key")||DEFAULT_SB_KEY}}
 function startClient(){
@@ -111,7 +114,7 @@ async function loadProducts(){
  if(error){$("productList").textContent="تعذر تحميل المنتجات: "+error.message;return}
  rows=data||[];$("total").textContent=rows.length;$("available").textContent=rows.filter(x=>x.available!==false).length;
  $("productList").innerHTML=rows.map(x=>`<article class="product">
- ${x.image_url?`<img class="thumb" src="${esc(x.image_url)}" alt="">`:'<div class="thumb"></div>'}
+ ${(Array.isArray(x.image_urls)&&x.image_urls[0])||x.image_url?`<img class="thumb" src="${esc((Array.isArray(x.image_urls)&&x.image_urls[0])||x.image_url)}" alt="">`:'<div class="thumb"></div>'}
  <div class="meta"><b>${esc(x.name)}</b><small>${Number(x.price||0)} درهم · ${esc(x.category||"")}</small></div>
  <button class="btn secondary" data-edit="${x.id}">تعديل</button><button class="btn danger" data-delete="${x.id}">حذف</button>
  </article>`).join("")||'<p class="muted">لا توجد منتجات بعد.</p>';
@@ -120,27 +123,48 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 $("productList").onclick=async e=>{
  const edit=e.target.dataset.edit,del=e.target.dataset.delete;
  if(edit){const x=rows.find(p=>String(p.id)===String(edit));if(!x)return;
- $("pid").value=x.id;$("name").value=x.name||"";$("category").value=x.category||"men";$("price").value=x.price??"";$("oldPrice").value=x.old_price??"";$("sizes").value=Array.isArray(x.sizes)?x.sizes.join(","):x.sizes||"";$("description").value=x.description||"";$("stock").checked=x.available!==false;$("featured").checked=!!x.featured;currentImage=x.image_url||null;$("preview").src=currentImage||"";$("preview").classList.toggle("hidden",!currentImage);$("formTitle").textContent="تعديل المنتج";window.scrollTo({top:0,behavior:"smooth"});}
+ $("pid").value=x.id;$("name").value=x.name||"";$("category").value=x.category||"men";$("price").value=x.price??"";$("oldPrice").value=x.old_price??"";$("sizes").value=Array.isArray(x.sizes)?x.sizes.join(","):x.sizes||"";$("description").value=x.description||"";$("stock").checked=x.available!==false;$("featured").checked=!!x.featured;currentImages=Array.isArray(x.image_urls)&&x.image_urls.length?x.image_urls.slice():(x.image_url?[x.image_url]:[]);selectedFiles=[];renderImageGrid();$("images").value="";$("formTitle").textContent="تعديل المنتج";window.scrollTo({top:0,behavior:"smooth"});}
  if(del&&confirm("هل تريد حذف هذا المنتج؟")){const {error}=await client.from("products").delete().eq("id",del);msg("formMsg",error?error.message:"تم حذف المنتج.");await loadProducts()}
 };
-$("image").onchange=()=>{const f=$("image").files[0];if(!f)return;const u=URL.createObjectURL(f);$("preview").src=u;$("preview").classList.remove("hidden")};
+function renderImageGrid(){
+ const grid=$("imageGrid");
+ const all=currentImages.map(url=>({url,existing:true})).concat(selectedFiles.map(file=>({url:URL.createObjectURL(file),existing:false})));
+ grid.innerHTML=all.map((it,i)=>`<div class="image-item ${i===0?'main':''}"><img src="${it.url}" alt="صورة المنتج"><button type="button" data-main-image="${i}">${i===0?'★ الصورة الرئيسية':'تعيين كصورة رئيسية'}</button><button type="button" data-remove-image="${i}">حذف الصورة</button></div>`).join("");
+}
+$("images").onchange=()=>{
+ const files=Array.from($("images").files||[]);
+ const allowed=["image/jpeg","image/png","image/webp"];
+ const invalid=files.find(f=>!allowed.includes(f.type)||f.size>5*1024*1024);
+ if(invalid){msg("formMsg","تأكد أن الصور JPG أو PNG أو WEBP، وحجم كل صورة لا يتجاوز 5MB.");$("images").value="";return}
+ selectedFiles=selectedFiles.concat(files);renderImageGrid();$("images").value="";
+};
+$("imageGrid").onclick=e=>{
+ const main=e.target.dataset.mainImage,remove=e.target.dataset.removeImage;
+ const all=currentImages.map(url=>({url,existing:true})).concat(selectedFiles.map(file=>({file,existing:false})));
+ if(main!==undefined){const chosen=all[Number(main)];const ordered=[chosen].concat(all.filter((_,i)=>i!==Number(main)));currentImages=ordered.filter(x=>x.existing).map(x=>x.url);selectedFiles=ordered.filter(x=>!x.existing).map(x=>x.file);renderImageGrid();}
+ if(remove!==undefined){const i=Number(remove);if(i<currentImages.length)currentImages.splice(i,1);else selectedFiles.splice(i-currentImages.length,1);renderImageGrid();}
+};
 $("new").onclick=resetForm;$("cancel").onclick=resetForm;
-function resetForm(){$("productForm").reset();$("pid").value="";currentImage=null;$("preview").classList.add("hidden");$("formTitle").textContent="منتج جديد";msg("formMsg","")}
+function resetForm(){$("productForm").reset();$("pid").value="";currentImages=[];selectedFiles=[];renderImageGrid();$("formTitle").textContent="منتج جديد";msg("formMsg","")}
 $("productForm").onsubmit=async e=>{
- e.preventDefault();$("save").disabled=true;msg("formMsg","جارٍ حفظ المنتج...");
+ e.preventDefault();$("save").disabled=true;msg("formMsg","جارٍ حفظ المنتج والصور...");
  try{
-  let imageUrl=currentImage;const file=$("image").files[0];
-  if(file){
-   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("صيغة الصورة غير مدعومة.");
-   if(file.size>5*1024*1024)throw Error("حجم الصورة يجب ألا يتجاوز 5MB.");
+  const uploadedUrls=[];
+  for(const file of selectedFiles){
    const ext=file.name.split(".").pop().toLowerCase(),path=`${crypto.randomUUID()}.${ext}`;
    const {error:upErr}=await client.storage.from("product-images").upload(path,file,{upsert:true,contentType:file.type});
-   if(upErr)throw upErr;
-   const {data}=client.storage.from("product-images").getPublicUrl(path);imageUrl=data.publicUrl;
+   if(upErr)throw new Error("تعذر رفع الصورة: "+upErr.message+" — تحقق من إعدادات Storage وسياسات bucket product-images.");
+   const {data}=client.storage.from("product-images").getPublicUrl(path);uploadedUrls.push(data.publicUrl);
   }
-  const record={name:$("name").value.trim(),category:$("category").value,price:Number($("price").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,sizes:$("sizes").value.split(",").map(x=>x.trim()).filter(Boolean),description:$("description").value.trim(),image_url:imageUrl,available:$("stock").checked,featured:$("featured").checked};
+  const imageUrls=currentImages.concat(uploadedUrls);
+  const record={name:$("name").value.trim(),category:$("category").value,price:Number($("price").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,sizes:$("sizes").value.split(",").map(x=>x.trim()).filter(Boolean),description:$("description").value.trim(),image_url:imageUrls[0]||null,image_urls:imageUrls,available:$("stock").checked,featured:$("featured").checked};
   const id=$("pid").value;const result=id?await client.from("products").update(record).eq("id",id):await client.from("products").insert(record);
-  if(result.error)throw result.error;msg("formMsg","تم حفظ المنتج بنجاح.");resetForm();await loadProducts();
+  if(result.error){
+   if(/image_urls|column/i.test(result.error.message||""))throw new Error("قاعدة البيانات لا تحتوي بعد على عمود image_urls. نفّذ ملف SQL المرفق في Supabase SQL Editor ثم أعد المحاولة. التفاصيل: "+result.error.message);
+   if(/row.level|permission|policy|violates/i.test(result.error.message||""))throw new Error("رفضت صلاحيات Supabase حفظ المنتج. تحقق من سياسات RLS لجدول products. التفاصيل: "+result.error.message);
+   throw result.error;
+  }
+  msg("formMsg","تم حفظ المنتج والصور بنجاح.");resetForm();await loadProducts();
  }catch(err){msg("formMsg","لم يتم الحفظ: "+(err.message||"خطأ غير معروف"))}
  finally{$("save").disabled=false}
 };
