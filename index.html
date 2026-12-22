@@ -72,7 +72,7 @@ footer a{color:var(--muted);margin:0 6px}
 <body>
 <div class="promo">🚚 التوصيل لجميع المدن · الدفع عند الاستلام</div>
 <header>
-<a class="logo" href="#home">👟 MODARK STORE</a>
+<a class="logo" id="storeLogo" href="#home">👟 MODARK STORE</a>
 <nav id="nav"></nav>
 <div class="site-tools">
 <select id="language" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
@@ -178,6 +178,7 @@ function setTheme(t){document.documentElement.setAttribute("data-theme",t);safeS
 
 // ⚙️ الإعدادات: رقم واتساب (بدون +)، الفئات، والمنتجات
 var WA="212710562554";
+var STORE_NAME="MODARK STORE",DELIVERY_INSIDE=20,DELIVERY_OUTSIDE=35,STORE_CURRENCY="MAD";
 // ضع هنا نفس Project URL و anon/publishable key المستخدمين في لوحة الإدارة.
 var SB_URL="https://eivxmuchexrknypjagrk.supabase.co"; var SB_KEY="sb_publishable_ByeATJnx-oE4LKTJN6PmVg_BwiYvdJW";
 var C={men:{t:"رجال",e:"👟",z:[40,41,42,43,44]},women:{t:"نساء",e:"👠",z:[36,37,38,39,40,41]},kids:{t:"أطفال",e:"🧒",z:[28,30,32,34,35]},acc:{t:"إكسسوارات",e:"🧢",z:[]}};
@@ -244,7 +245,7 @@ function card(x){var out=!ok(x),url='#product/'+encodeURIComponent(String(x.id))
 return '<div class="card"><a class="product-link" href="'+url+'"><div class="img" style="background:'+x.c+'33">'+(cover?'<img src="'+cover+'" alt="'+x.n+'" style="width:100%;height:100%;object-fit:cover">':(x.e||C[x.k].e))+(out?'<span class="tag out">نفدت الكمية</span>':x.t?'<span class="tag">'+x.t+'</span>':'')+'</div><div class="info"><div class="name">'+x.n+'</div><div class="price"><b>'+x.p+' د.م</b>'+(x.o?'<s>'+x.o+'</s>':'')+'</div><span class="note">اضغط لمشاهدة التفاصيل واختيار المقاس</span></div></a><div class="info" style="padding-top:0"><button class="add" data-a="'+x.id+'"'+(out?' disabled':'')+'>'+(out?'غير متوفر':'أضف للسلة')+'</button></div></div>'}
 var nv='<a href="#home" id="n-home">الرئيسية</a>',cs='',ft='<a href="#home">الرئيسية</a>';
 Object.keys(C).forEach(function(k){nv+='<a href="#'+k+'" id="n-'+k+'">'+C[k].t+'</a>';cs+='<a href="#'+k+'"><span>'+C[k].e+'</span>'+C[k].t+'</a>';ft+='<a href="#'+k+'">'+C[k].t+'</a>'});
-$("nav").innerHTML=nv;$("cats").innerHTML=cs;$("foot").innerHTML=ft+'<br>© 2026 MODARK STORE';
+$("nav").innerHTML=nv;$("cats").innerHTML=cs;$("foot").innerHTML=ft+'<br>© 2026 '+STORE_NAME;
 var cur="";
 $("language").addEventListener("change",function(){currentLang=this.value;safeStore.set("modark_language",currentLang);applyLanguage();route();cr();});
 $("themeToggle").addEventListener("click",function(){setTheme((document.documentElement.getAttribute("data-theme")||"dark")==="dark"?"light":"dark");});
@@ -289,7 +290,10 @@ $("open").onclick=function(){$("drawer").classList.add("open")};
 [$("size"),$("sort"),$("stock")].forEach(function(el){el.onchange=route});
 window.addEventListener("hashchange",function(){route();window.scrollTo(0,0)});
 $("f").onsubmit=function(e){e.preventDefault();var t=cr(),f=e.target;
-var m="🛒 طلب جديد من MODARK STORE\n\n"+
+var cityText=String(f.c.value||"").toLowerCase();
+var isCasa=cityText.indexOf("casablanca")>-1||cityText.indexOf("casa")>-1||cityText.indexOf("الدار البيضاء")>-1||cityText.indexOf("كازابلانكا")>-1;
+var deliveryFee=isCasa?DELIVERY_INSIDE:DELIVERY_OUTSIDE;
+var m="🛒 طلب جديد من "+STORE_NAME+"\n\n"+
 "تفاصيل المنتجات:\n"+
 cart.map(function(c,i){
  var x=prod(c.id);
@@ -300,7 +304,8 @@ cart.map(function(c,i){
         "   المجموع: "+(x.p*c.q)+" درهم";
 }).join("\n\n--------------------\n\n")+
 "\n\n--------------------\n"+
-"المجموع الإجمالي: "+t+" درهم\n\n"+
+"مصاريف التوصيل: "+deliveryFee+" درهم\n"+
+"المجموع مع التوصيل: "+(t+deliveryFee)+" درهم\n\n"+
 "معلومات الزبون:\n"+
 "الاسم: "+f.n.value+"\n"+
 "الهاتف: "+f.p.value+"\n"+
@@ -333,7 +338,25 @@ async function loadCloudProducts(){
   route();cr();
  }catch(err){console.warn("Supabase products could not be loaded:",err.message)}
 }
+async function loadPublicStoreSettings(){
+ try{
+  if(!window.supabase)return;
+  var settingsClient=window.supabase.createClient(SB_URL,SB_KEY);
+  var result=await settingsClient.from("store_settings").select("store_name,whatsapp,delivery_inside,delivery_outside,currency").eq("id",1).maybeSingle();
+  if(result.error)throw result.error;
+  var s=result.data;if(!s)return;
+  STORE_NAME=s.store_name||STORE_NAME;
+  WA=(s.whatsapp||WA).replace(/[^0-9]/g,"");
+  DELIVERY_INSIDE=Number(s.delivery_inside??DELIVERY_INSIDE);
+  DELIVERY_OUTSIDE=Number(s.delivery_outside??DELIVERY_OUTSIDE);
+  STORE_CURRENCY=s.currency||STORE_CURRENCY;
+  var logo=document.getElementById("storeLogo");if(logo)logo.textContent="👟 "+STORE_NAME;
+  document.title=STORE_NAME;
+  var foot=document.getElementById("foot");if(foot)foot.innerHTML=foot.innerHTML.replace(/© 2026 .*$/,"© 2026 "+STORE_NAME);
+ }catch(err){console.warn("Store settings unavailable; defaults remain active:",err.message)}
+}
 loadCloudProducts();
+loadPublicStoreSettings();
 </script>
 </body>
 </html>
