@@ -94,9 +94,9 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 <div><label for="storeCurrency">العملة</label><select id="storeCurrency"><option value="MAD">الدرهم المغربي (MAD)</option></select><p class="field-help">العملة المعتمدة في الأسعار.</p></div>
 <div><label for="storeName">اسم المتجر</label><input id="storeName" value="MODARK STORE"><p class="field-help">الاسم الذي يظهر في لوحة الإدارة.</p></div>
 </div>
-<div class="actions"><button id="saveStoreSettings" class="btn" type="button">حفظ الإعدادات على هذا الجهاز</button><button id="loadStoreSettings" class="btn secondary" type="button">استرجاع المحفوظ</button></div>
+<div class="actions"><button id="saveStoreSettings" class="btn" type="button">حفظ الإعدادات للجميع</button><button id="loadStoreSettings" class="btn secondary" type="button">إعادة تحميل الإعدادات</button></div>
 <div id="settingsMsg" class="muted"></div>
-<div class="notice">حالياً تُحفظ هذه الإعدادات في المتصفح الذي تستعمله فقط. لكي يستعملها المتجر تلقائياً عند كل الزوار ومن أجهزة مختلفة، نحتاج لاحقاً إلى ربطها بجدول إعدادات في Supabase.</div>
+<div class="notice">تُحفظ هذه الإعدادات في جدول store_settings داخل Supabase، وتُقرأ من واجهة المتجر لجميع الزوار. يجب تنفيذ ملف SQL المرفق مرة واحدة أولاً.</div>
 </div>
 </section>
 </section></main>
@@ -109,7 +109,7 @@ function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function getConfig(){return{url:localStorage.getItem('modark_sb_url')||DEFAULT_URL,key:localStorage.getItem('modark_sb_key')||DEFAULT_KEY};}
 function init(){const c=getConfig();if(!c.url||!c.key){$('setup').classList.remove('hidden');return;}client=window.supabase.createClient(c.url,c.key);client.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard();});client.auth.getSession().then(({data})=>data.session?showDashboard():showLogin());}
 function showLogin(){$('setup').classList.add('hidden');$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');}
-async function showDashboard(){const {data:{session}}=await client.auth.getSession();if(!session)return showLogin();$('setup').classList.add('hidden');$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');$('adminEmail').textContent='';await loadProducts();}
+async function showDashboard(){const {data:{session}}=await client.auth.getSession();if(!session)return showLogin();$('setup').classList.add('hidden');$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');$('adminEmail').textContent='';await loadProducts();await loadStoreSettings();}
 $('connect').onclick=()=>{const url=$('url').value.trim(),key=$('key').value.trim();if(!/^https:\/\/.+\.supabase\.co$/.test(url)||!key)return say('setupMsg','تحقق من رابط المشروع والمفتاح.','error');localStorage.setItem('modark_sb_url',url);localStorage.setItem('modark_sb_key',key);location.reload();};
 $('signin').onclick=async()=>{say('loginMsg','جارٍ تسجيل الدخول...');const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)say('loginMsg','تعذر الدخول: '+error.message,'error');else{say('loginMsg','تم تسجيل الدخول.','success');await showDashboard();}};
 $('logout').onclick=async()=>{await client.auth.signOut();$('logout').classList.add('hidden');$('adminEmail').textContent='';showLogin();};
@@ -138,19 +138,27 @@ function openAdminTab(tabId){
 }
 document.querySelectorAll('.tab-nav [data-tab]').forEach(b=>b.addEventListener('click',()=>openAdminTab(b.dataset.tab)));
 document.querySelectorAll('[data-open-tab]').forEach(b=>b.addEventListener('click',()=>openAdminTab(b.dataset.openTab)));
-function loadStoreSettings(){
- const s=JSON.parse(localStorage.getItem('modark_store_settings')||'{}');
- $('storeWhatsApp').value=s.whatsapp||'';
- $('deliveryInside').value=s.inside??20;
- $('deliveryOutside').value=s.outside??35;
+async function loadStoreSettings(){
+ if(!client){$('settingsMsg').textContent='اتصال Supabase غير جاهز.';return;}
+ $('settingsMsg').textContent='جارٍ تحميل الإعدادات العامة...';
+ const {data,error}=await client.from('store_settings').select('*').eq('id',1).maybeSingle();
+ if(error){$('settingsMsg').textContent='تعذر تحميل الإعدادات: '+error.message+' — تأكد من تنفيذ ملف SQL.';return;}
+ const s=data||{};
+ $('storeWhatsApp').value=s.whatsapp||'212710562554';
+ $('deliveryInside').value=s.delivery_inside??20;
+ $('deliveryOutside').value=s.delivery_outside??35;
  $('storeCurrency').value=s.currency||'MAD';
- $('storeName').value=s.name||'MODARK STORE';
- $('settingsMsg').textContent='تم تحميل الإعدادات المحفوظة على هذا الجهاز.';
+ $('storeName').value=s.store_name||'MODARK STORE';
+ $('settingsMsg').textContent='تم تحميل الإعدادات المشتركة من Supabase.';
 }
-$('saveStoreSettings').onclick=()=>{
- const s={whatsapp:$('storeWhatsApp').value.trim(),inside:Number($('deliveryInside').value||0),outside:Number($('deliveryOutside').value||0),currency:$('storeCurrency').value,name:$('storeName').value.trim()};
- localStorage.setItem('modark_store_settings',JSON.stringify(s));
- $('settingsMsg').textContent='تم حفظ الإعدادات على هذا الجهاز.';
+$('saveStoreSettings').onclick=async()=>{
+ if(!client){$('settingsMsg').textContent='اتصال Supabase غير جاهز.';return;}
+ const s={id:1,whatsapp:$('storeWhatsApp').value.trim(),delivery_inside:Number($('deliveryInside').value||0),delivery_outside:Number($('deliveryOutside').value||0),currency:$('storeCurrency').value,store_name:$('storeName').value.trim()};
+ if(!s.store_name){$('settingsMsg').textContent='اكتب اسم المتجر أولاً.';return;}
+ $('saveStoreSettings').disabled=true;$('settingsMsg').textContent='جارٍ حفظ الإعدادات المشتركة...';
+ const {error}=await client.from('store_settings').upsert(s,{onConflict:'id'});
+ $('saveStoreSettings').disabled=false;
+ $('settingsMsg').textContent=error?'تعذر الحفظ: '+error.message:'تم حفظ الإعدادات العامة. ستظهر للزوار بعد تحديث صفحات المتجر.';
 };
 $('loadStoreSettings').onclick=loadStoreSettings;
 
