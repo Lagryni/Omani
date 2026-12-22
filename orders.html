@@ -1,0 +1,55 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171717"><title>MODARK STORE — الطلبات</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+:root{--bg:#f4f1ec;--paper:#fff;--ink:#211e1b;--muted:#817a72;--line:#e9e2d9;--accent:#a85f35;--dark:#171717;--green:#237a50;--red:#a83232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}button,input,select{font:inherit}.hidden{display:none!important}
+.top{background:var(--dark);color:white;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}.brand{font-weight:900}.brand small{display:block;color:#c8b9ad;font-size:11px;font-weight:400}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#eee8e1;color:var(--ink)}.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 12px 34px #24170e0b}.login{max-width:440px;margin:8vh auto}.wrap{max-width:1320px;margin:20px auto;padding:0 16px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.app-shell{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px;max-width:1320px;margin:22px auto;padding:0 16px;align-items:start}
+.sidebar{background:#1b1917;color:white;border-radius:18px;padding:16px;position:sticky;top:82px;min-height:calc(100vh - 105px)}
+.side-brand{font-weight:900;font-size:17px;padding:8px 10px 18px;border-bottom:1px solid #39332e;margin-bottom:12px}.side-brand small{display:block;color:#c6b8aa;font-weight:400;font-size:11px;margin-top:4px}
+.side-nav{display:grid;gap:6px}.side-nav a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;color:#ddd5ce;text-decoration:none;font-size:14px}.side-nav a:hover,.side-nav a.active{background:#a85f35;color:white}
+.side-foot{border-top:1px solid #39332e;margin-top:18px;padding-top:12px}.page-content{min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:17px}.head h2{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.stat{padding:16px;border:1px solid var(--line);border-radius:15px;background:white}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{padding:18px;border:1px solid var(--line);border-radius:15px;background:white}.tile h3{margin:0 0 6px}.tile p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.notice{padding:13px 15px;border-radius:12px;background:#f7f0e9;color:#6d482f;font-size:13px;line-height:1.8;margin:12px 0}
+#msg{font-size:13px;line-height:1.7;margin-top:10px}.success{color:var(--green)}.error{color:var(--red)}
+@media(max-width:760px){.app-shell{display:block;margin:12px auto;padding:0 10px}.sidebar{position:static;min-height:0;margin-bottom:12px;padding:10px}.side-brand{padding:4px 8px 10px;margin-bottom:8px}.side-nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:3px}.side-nav a{white-space:nowrap;padding:9px 11px;font-size:12px}.side-foot{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.panel{padding:15px}}
+</style></head><body>
+<header class="top"><div class="brand">MODARK STORE <small>لوحة إدارة المتجر</small></div><div style="display:flex;gap:9px;align-items:center"><span id="adminEmail" class="muted" style="color:#ddd"></span><button id="logout" class="btn secondary">خروج</button></div></header>
+<section id="login" class="panel login hidden"><h2>تسجيل دخول الإدارة</h2><p class="muted">سجّل الدخول بحساب الإدارة الموجود في Supabase Auth.</p><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"><div style="margin-top:14px"><button id="signin" class="btn">دخول</button></div><div id="msg"></div></section>
+<div id="app" class="app-shell hidden"><aside class="sidebar"><div class="side-brand">MODARK STORE<small>مركز إدارة المتجر</small></div><nav class="side-nav"><a class="" href="admin.html"><span>⌂</span>الرئيسية</a><a class="" href="products.html"><span>▣</span>المنتجات</a><a class="active" href="orders.html"><span>🛒</span>الطلبات</a><a class="" href="customers.html"><span>♙</span>الزبائن</a><a class="" href="settings.html"><span>⚙</span>الإعدادات</a></nav><div class="side-foot"><div style="font-size:12px;color:#c6b8aa">لوحة الإدارة</div><div id="sideEmail" style="font-size:12px;overflow-wrap:anywhere;margin-top:6px"></div></div></aside><main class="page-content">
+<div class="head"><div><h2>الطلبات</h2><p class="muted">مركز متابعة طلبات الزبائن.</p></div></div>
+<div class="notice">هذه الصفحة جاهزة كواجهة مستقلة، لكن لم نربطها بجدول طلبات حتى الآن حتى لا نعرض بيانات غير صحيحة أو نغيّر قاعدة البيانات بالخطأ.</div>
+<div class="grid">
+<div class="tile"><h3>حالات الطلب</h3><p>جديد · قيد التأكيد · قيد التجهيز · تم الشحن · تم التسليم · ملغي.</p></div>
+<div class="tile"><h3>المعلومات المطلوبة</h3><p>اسم الزبون، الهاتف، المدينة، العنوان، المنتجات والمقاسات، الكمية، المجموع وطريقة الدفع.</p></div>
+</div><div class="panel" style="margin-top:14px"><h3>ربط الطلبات</h3><p class="muted">أرسل لي اسم جدول الطلبات أو ملف SQL الذي أنشأ جدول orders، وسأربط هذه الصفحة به لعرض الطلبات وتحديث حالاتها.</p></div>
+</main></div>
+<script>
+const SUPABASE_URL='https://eivxmuchexrknypjagrk.supabase.co';
+const SUPABASE_KEY='sb_publishable_ByeATJnx-oE4LKTJN6PmVg_BwiYvdJW';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+function message(t,c=''){const el=$('msg');if(el){el.textContent=t;el.className=c;}}
+function showLogin(){if($('login'))$('login').classList.remove('hidden');if($('app'))$('app').classList.add('hidden');}
+async function checkAuth(){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){showLogin();return false;}
+ if($('login'))$('login').classList.add('hidden');
+ if($('app'))$('app').classList.remove('hidden');
+ if($('adminEmail'))$('adminEmail').textContent=session.user.email||'Admin';
+ if($('sideEmail'))$('sideEmail').textContent=session.user.email||'Admin';
+ return true;
+}
+if($('signin'))$('signin').onclick=async()=>{
+ message('جارٍ تسجيل الدخول...');
+ const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ if(error){message('تعذر تسجيل الدخول: '+error.message,'error');return;}
+ location.reload();
+};
+if($('logout'))$('logout').onclick=async()=>{await client.auth.signOut();location.href='admin.html';};
+client.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin();});
+
+(async()=>{if(await checkAuth()){}})();</script></body></html>
