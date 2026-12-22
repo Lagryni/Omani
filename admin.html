@@ -1,62 +1,158 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171717"><title>الرئيسية — MODARK STORE</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
-:root{--bg:#f4f1ec;--paper:#fff;--ink:#211e1b;--muted:#817a72;--line:#e9e2d9;--accent:#a85f35;--dark:#171717;--green:#237a50;--red:#a83232}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-button,input,select,textarea{font:inherit}a{color:inherit}.top{background:var(--dark);color:#fff;padding:17px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
-.brand{font-size:30px;line-height:1.15;font-weight:950;letter-spacing:1px}.brand small{display:block;color:#c8b9ad;font-size:14px;font-weight:400;letter-spacing:0;margin-top:5px}
-.top-actions{display:flex;gap:8px;align-items:center}.wrap{max-width:1180px;margin:26px auto;padding:0 16px}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 34px #24170e0b;margin-bottom:16px}
-.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.nav a{display:inline-flex;align-items:center;gap:7px;padding:11px 15px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;font-weight:750}.nav a.active{background:var(--dark);color:#fff;border-color:var(--dark)}
-h1{font-size:30px;margin:0 0 8px}h2{font-size:23px;margin:0 0 10px}.muted{color:var(--muted);font-size:14px;line-height:1.8}
-.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:white;font-weight:800;cursor:pointer}.btn.secondary{background:#eee8e1;color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.tile{border:1px solid var(--line);border-radius:15px;padding:18px;background:#fff}.tile b{display:block;font-size:19px;margin-bottom:6px}
-label{display:block;font-size:14px;font-weight:750;margin:13px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
-.notice{padding:14px 16px;background:#f7f0e9;border-radius:12px;color:#6d482f;font-size:14px;line-height:1.9;margin:14px 0}
-#loginBox{max-width:460px;margin:40px auto}.hidden{display:none!important}
-@media(max-width:600px){.top{padding:14px 16px}.brand{font-size:29px}.wrap{margin:16px auto}.panel{padding:16px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.nav a{justify-content:center}.grid{grid-template-columns:1fr}h1{font-size:27px}}
-</style></head><body>
-<header class="top"><div class="brand">MODARK STORE<small>مركز إدارة المتجر</small></div><div class="top-actions"><button class="btn secondary" onclick="logoutAdmin()">خروج</button></div></header>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151515"><title>MODARK STORE — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f1ec;--paper:#fff;--ink:#211e1b;--muted:#817a72;--line:#e9e2d9;--accent:#a85f35;--accent2:#784124;--dark:#171717;--green:#237a50;--red:#a83232;--shadow:0 12px 34px #24170e0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.top{background:var(--dark);color:#fff;padding:15px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}.brand{font-weight:950;font-size:29px;line-height:1.15;letter-spacing:1.2px}.brand small{display:block;color:#c8b9ad;font-size:13px;font-weight:400;letter-spacing:0;margin-top:5px}.top-actions{display:flex;gap:8px;align-items:center}#adminEmail{display:none!important}.tab-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 16px}.tab-nav button{border:1px solid var(--line);border-radius:12px;padding:12px 8px;background:#fff;color:var(--ink);font-weight:800}.tab-nav button.active{background:var(--dark);color:#fff;border-color:var(--dark)}.tab-page{display:none}.tab-page.active{display:block}.section-intro{margin:0 0 15px}.wide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.info-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}.info-card b{display:block;font-size:17px;margin-bottom:5px}.field-help{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0 0}.wrap{max-width:1180px;margin:26px auto;padding:0 16px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.login{max-width:440px;margin:8vh auto}.btn{border:0;border-radius:11px;padding:10px 15px;background:var(--accent);color:#fff;font-weight:750}.btn:hover{background:var(--accent2)}.btn.secondary{background:#eee8e1;color:var(--ink)}.btn.danger{background:var(--red)}.btn.dark{background:#292521}.btn:disabled{opacity:.55;cursor:wait}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #a85f3517}label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}.notice{padding:12px 14px;background:#f7f0e9;border-radius:12px;color:#6d482f;font-size:13px;line-height:1.8;margin:12px 0}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:17px}.head h2{margin:0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.stat{padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:4px}.stat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:5px}.toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 180px 180px auto;gap:9px;margin:16px 0}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:16px;align-items:start}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.products{display:grid;gap:10px}.product{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);padding:10px;border-radius:14px}.thumb{width:78px;height:78px;object-fit:cover;border-radius:11px;background:#f0ece6}.meta{min-width:0}.meta b{display:block;overflow-wrap:anywhere}.meta small{display:block;color:var(--muted);margin-top:4px}.p-actions{display:flex;gap:6px;flex-wrap:wrap}.p-actions .btn{padding:8px 10px;font-size:12px}.pill{display:inline-block;border-radius:30px;padding:3px 9px;font-size:11px;background:#edf5ef;color:var(--green);margin-top:5px}.pill.off{background:#f9eded;color:var(--red)}
+.image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}.image-item{border:1px solid var(--line);border-radius:12px;padding:7px;background:#fbfaf8;min-width:0}.image-item.main{border:2px solid var(--accent)}.image-item img{width:100%;height:100px;object-fit:contain;background:#f1eee9;border-radius:8px}.image-item .img-label{font-size:11px;color:var(--muted);margin:5px 0;text-align:center}.image-item .img-buttons{display:grid;grid-template-columns:1fr 1fr;gap:4px}.image-item button{padding:6px 3px;border:0;border-radius:7px;background:#eee8e1;color:var(--ink);font-size:11px}.image-item button.remove{background:#f8eaea;color:var(--red)}.uploadbox{border:1px dashed #cdbdaf;border-radius:13px;padding:13px;background:#fcfaf7}.checkrow{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}.checkrow label{display:flex;align-items:center;gap:7px;margin:0}.checkrow input{width:auto}.empty{padding:24px;text-align:center;border:1px dashed var(--line);border-radius:13px;color:var(--muted)}#formMsg,#loginMsg,#setupMsg{margin-top:12px;font-size:13px;white-space:pre-wrap;line-height:1.7}.success{color:var(--green)}.error{color:var(--red)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}}
+@media(max-width:520px){.brand{font-size:27px}.brand small{font-size:12px}.tab-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.wide-grid{grid-template-columns:1fr}.wrap{margin:15px auto}.panel{padding:15px}.top{padding:12px 15px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.product{grid-template-columns:65px minmax(0,1fr)}.thumb{width:65px;height:65px}.p-actions{grid-column:1/-1;justify-content:flex-end}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:22px}.toolbar{grid-template-columns:1fr}.toolbar input{grid-column:auto}}
+</style></head>
+<body>
+<header class="top"><div class="brand">MODARK STORE <small>لوحة إدارة المتجر</small></div><div class="top-actions"><span id="adminEmail" class="hidden" aria-hidden="true"></span><button id="logout" class="btn secondary hidden">خروج</button></div></header>
 <main class="wrap">
-<nav class="nav" aria-label="التنقل في لوحة الإدارة">
-<a href="admin.html" class="active">⌂ الرئيسية</a>
-<a href="products.html" class="">▣ المنتجات</a>
-<a href="orders.html" class="">🛒 الطلبات</a>
-<a href="customers.html" class="">♙ الزبائن</a>
-<a href="settings.html" class="">⚙ الإعدادات</a>
+<section id="setup" class="panel hidden"><h2>إعداد الاتصال</h2><p class="muted">استعمل Project URL و publishable/anon key فقط. لا تضع service_role key هنا.</p><label>Supabase Project URL</label><input id="url" placeholder="https://xxxx.supabase.co"><label>Publishable / anon key</label><input id="key" placeholder="sb_publishable_..."><div class="actions"><button id="connect" class="btn">حفظ والاتصال</button></div><div id="setupMsg"></div></section>
+<section id="login" class="panel login hidden"><h2>تسجيل دخول الإدارة</h2><p class="muted">سجّل الدخول بحساب الإدارة الموجود في Supabase Auth.</p><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"><div class="actions"><button id="signin" class="btn">دخول</button></div><div id="loginMsg"></div></section>
+<section id="dashboard" class="hidden">
+<nav class="tab-nav" aria-label="أقسام لوحة الإدارة">
+<button type="button" class="active" data-tab="overview">⌂ الرئيسية</button>
+<button type="button" data-tab="productsPage">▣ المنتجات</button>
+<button type="button" data-tab="ordersPage">🛒 الطلبات</button>
+<button type="button" data-tab="customersPage">♙ الزبائن</button>
+<button type="button" data-tab="settingsPage">⚙ الإعدادات</button>
 </nav>
-
-<section id="loginBox" class="panel hidden"><h2>تسجيل دخول الإدارة</h2><p class="muted">سجّل الدخول بحساب الإدارة المصرّح له.</p><label>البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="username"><label>كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password"><button class="btn" style="margin-top:14px" onclick="signIn()">دخول</button><p id="loginMsg" class="muted"></p></section>
-<section id="pageContent" class="hidden">
-<div class="panel"><h1>لوحة التحكم</h1><p class="muted">مرحباً بك في مركز إدارة MODARK STORE. اختر القسم الذي تريد العمل عليه من القائمة.</p>
-<div class="grid">
-<div class="tile"><b>▣ إدارة المنتجات</b><p class="muted">إضافة منتج، تعديل الاسم والفئة والسعر والسعر السابق والمقاسات والوصف والصور، وتحديد التوفر والأكثر مبيعاً.</p><a class="btn" href="products.html">فتح المنتجات</a></div>
-<div class="tile"><b>🛒 إدارة الطلبات</b><p class="muted">صفحة مخصصة لمراجعة طلبات الزبائن وتحديث مراحلها. الربط بالجدول يحتاج معرفة بنية جدول الطلبات.</p><a class="btn" href="orders.html">فتح الطلبات</a></div>
-<div class="tile"><b>♙ إدارة الزبائن</b><p class="muted">مكان مخصص لبيانات الزبائن ووسائل التواصل وسجل مشترياتهم بعد ربط مصدر البيانات.</p><a class="btn" href="customers.html">فتح الزبائن</a></div>
-<div class="tile"><b>⚙ إعدادات المتجر</b><p class="muted">إعدادات التواصل والتوصيل والعملة. القيم المحلية لا تصبح عامة لكل الزوار إلا بعد ربطها بقاعدة البيانات.</p><a class="btn" href="settings.html">فتح الإعدادات</a></div>
-</div></div>
-<div class="panel"><h2>ملاحظات تشغيل</h2><p class="muted">المنتجات متصلة بقاعدة Supabase من صفحة المنتجات. صفحات الطلبات والزبائن والإعدادات مفصولة وجاهزة كواجهات، لكن لن تعرض أو تعدّل بيانات فعلية قبل تحديد جداولها وأعمدتها.</p></div>
+<section id="overview" class="tab-page active">
+<div class="panel">
+<div class="head"><div><h2>مرحباً بك في MODARK STORE</h2><p class="muted">مركز واحد لإدارة المتجر. اختر القسم من القائمة العلوية.</p></div><button type="button" class="btn" data-open-tab="productsPage">＋ إدارة المنتجات</button></div>
+<div class="stats">
+<div class="stat"><span>كل المنتجات</span><b id="homeTotal">0</b></div>
+<div class="stat"><span>متوفرة</span><b id="homeAvailable">0</b></div>
+<div class="stat"><span>غير متوفرة</span><b id="homeUnavailable">0</b></div>
+<div class="stat"><span>الأكثر مبيعاً</span><b id="homeFeatured">0</b></div>
+</div>
+<div class="wide-grid">
+<div class="info-card"><b>▣ المنتجات والمخزون</b><p class="muted">إضافة منتج جديد، تعديل الاسم والفئة والأسعار والمقاسات والوصف والصور، وتغيير حالة التوفر.</p><button class="btn" type="button" data-open-tab="productsPage">فتح المنتجات</button></div>
+<div class="info-card"><b>🛒 الطلبات</b><p class="muted">قسم مخصص لمتابعة الطلبات، بيانات الزبون، المنتجات المطلوبة، رسوم التوصيل وحالة الطلب.</p><button class="btn secondary" type="button" data-open-tab="ordersPage">فتح الطلبات</button></div>
+<div class="info-card"><b>♙ الزبائن</b><p class="muted">قسم مخصص لمعلومات الزبائن وأرقام التواصل والمدن وسجل المشتريات.</p><button class="btn secondary" type="button" data-open-tab="customersPage">فتح الزبائن</button></div>
+<div class="info-card"><b>⚙ إعدادات المتجر</b><p class="muted">إعداد رقم WhatsApp ورسوم التوصيل ومعلومات المتجر.</p><button class="btn secondary" type="button" data-open-tab="settingsPage">فتح الإعدادات</button></div>
+</div>
+</div>
+</section>
+<section id="productsPage" class="tab-page">
+<div class="head"><div><h2>لوحة التحكم</h2><p class="muted">إدارة المنتجات والصور والمخزون في مكان واحد.</p></div><button id="new" class="btn">＋ منتج جديد</button></div>
+<div class="stats"><div class="stat"><span>كل المنتجات</span><b id="total">0</b></div><div class="stat"><span>متوفرة</span><b id="available">0</b></div><div class="stat"><span>غير متوفرة</span><b id="unavailable">0</b></div><div class="stat"><span>الأكثر مبيعاً</span><b id="featuredCount">0</b></div></div>
+<p class="muted section-intro">ابحث عن منتج بالاسم، أو صفِّ القائمة حسب الفئة وحالة المخزون. استعمل زر تحديث لجلب أحدث البيانات من قاعدة البيانات.</p><div class="toolbar"><input id="search" placeholder="ابحث باسم المنتج..."><select id="filterCategory"><option value="">كل الفئات</option><option value="men">رجال</option><option value="women">نساء</option><option value="kids">أطفال</option><option value="acc">إكسسوارات</option></select><select id="filterStock"><option value="">كل الحالات</option><option value="yes">متوفر</option><option value="no">غير متوفر</option></select><button id="refresh" class="btn secondary">↻ تحديث</button></div>
+<div class="layout">
+<section class="panel" id="editorPanel"><div class="head"><h3 id="formTitle" style="margin:0">إضافة منتج</h3><button id="cancel" class="btn secondary" type="button">إفراغ</button></div>
+<form id="productForm"><input type="hidden" id="pid"><div class="formgrid">
+<div class="full"><label for="name">اسم المنتج *</label><input id="name" required maxlength="120" placeholder="مثال: Nike Vomero 5"></div>
+<div><label for="category">الفئة</label><select id="category"><option value="men">رجال</option><option value="women">نساء</option><option value="kids">أطفال</option><option value="acc">إكسسوارات</option></select></div>
+<div><label for="price">السعر (درهم) *</label><input id="price" type="number" min="0" step="0.01" required></div>
+<div><label for="oldPrice">السعر القديم</label><input id="oldPrice" type="number" min="0" step="0.01"></div>
+<div><label for="sizes">المقاسات</label><input id="sizes" placeholder="40,41,42,43"></div>
+<div class="full"><label for="description">وصف المنتج</label><textarea id="description" rows="3" placeholder="اكتب وصفاً قصيراً للمنتج..."></textarea></div>
+<div class="full"><label>صور المنتج — اختر عدة صور مرة واحدة</label><div class="uploadbox"><input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="muted">JPG أو PNG أو WEBP · حتى 5MB للصورة · حد أقصى 12 صورة. يمكنك ترتيب الصور وتحديد الرئيسية قبل الحفظ.</p><div id="imageGrid" class="image-grid"></div></div></div>
+</div><div class="checkrow"><label><input id="stock" type="checkbox" checked> متوفر</label><label><input id="featured" type="checkbox"> الأكثر مبيعاً</label></div><div class="actions"><button id="save" class="btn" type="submit">حفظ المنتج</button><button id="cancel2" class="btn secondary" type="button">إلغاء</button></div></form><div id="formMsg"></div></section>
+<section class="panel"><div class="head"><h3 style="margin:0">المنتجات الحالية</h3><span id="shownCount" class="muted"></span></div><div id="productList" class="products"><div class="empty">جارٍ تحميل المنتجات...</div></div></section>
+</section>
+<section id="ordersPage" class="tab-page">
+<div class="panel">
+<div class="head"><div><h2>إدارة الطلبات</h2><p class="muted">متابعة الطلبات من الاستلام إلى التأكيد والتجهيز والتسليم.</p></div><button type="button" class="btn secondary" data-open-tab="overview">العودة للرئيسية</button></div>
+<div class="wide-grid">
+<div class="info-card"><b>طلب جديد</b><p class="muted">مراجعة اسم الزبون ورقم الهاتف والمدينة والعنوان وتفاصيل المنتجات والمقاسات والكميات.</p></div>
+<div class="info-card"><b>قيد التأكيد</b><p class="muted">تأكيد الطلب مع الزبون ومراجعة توفر المقاسات والسعر النهائي.</p></div>
+<div class="info-card"><b>قيد التجهيز والتوصيل</b><p class="muted">تجهيز الطلب ومتابعة إرساله إلى عنوان الزبون.</p></div>
+<div class="info-card"><b>مكتمل أو ملغي</b><p class="muted">تسجيل الطلبات التي تم تسليمها أو إلغاؤها مع سبب الإلغاء عند الحاجة.</p></div>
+</div>
+<div class="notice"><b>ربط البيانات مطلوب:</b> هذه واجهة القسم داخل الملف الواحد. لم نعرض طلبات وهمية؛ يلزم معرفة اسم جدول الطلبات وأعمدته في Supabase حتى نربطها فعلياً.</div>
+<h3>تفاصيل الطلب التي ستظهر</h3>
+<p class="muted">رقم الطلب · اسم الزبون · الهاتف · المدينة · العنوان · المنتجات · المقاسات · الكميات · ثمن المنتجات · التوصيل · المجموع · طريقة الدفع · حالة الطلب · تاريخ الإنشاء.</p>
+</div>
+</section>
+<section id="customersPage" class="tab-page">
+<div class="panel">
+<div class="head"><div><h2>إدارة الزبائن</h2><p class="muted">مكان موحد لمعلومات الزبائن وسجل مشترياتهم.</p></div><button type="button" class="btn secondary" data-open-tab="overview">العودة للرئيسية</button></div>
+<div class="wide-grid">
+<div class="info-card"><b>معلومات الزبون</b><p class="muted">الاسم الكامل، رقم الهاتف، المدينة، العنوان وملاحظات التوصيل.</p></div>
+<div class="info-card"><b>سجل المشتريات</b><p class="muted">عدد الطلبات، آخر طلب، الطلبات المكتملة ومجموع المشتريات.</p></div>
+</div>
+<div class="notice"><b>ربط البيانات مطلوب:</b> هذه الصفحة جاهزة كقسم مستقل داخل لوحة الإدارة، لكن عرض بيانات حقيقية يحتاج معرفة جدول الزبائن أو جدول الطلبات في Supabase.</div>
+</div>
+</section>
+<section id="settingsPage" class="tab-page">
+<div class="panel">
+<div class="head"><div><h2>إعدادات المتجر</h2><p class="muted">ضبط معلومات التواصل ورسوم التوصيل الخاصة بالمتجر.</p></div><button type="button" class="btn secondary" data-open-tab="overview">العودة للرئيسية</button></div>
+<div class="formgrid">
+<div class="full"><label for="storeWhatsApp">رقم WhatsApp بصيغة دولية</label><input id="storeWhatsApp" inputmode="tel" placeholder="212710000000"><p class="field-help">اكتب رمز البلد ثم الرقم دون علامة + أو مسافات. مثال: 212XXXXXXXXX.</p></div>
+<div><label for="deliveryInside">التوصيل داخل الدار البيضاء (درهم)</label><input id="deliveryInside" type="number" min="0" step="1" value="20"><p class="field-help">رسوم التوصيل للطلبات داخل الدار البيضاء.</p></div>
+<div><label for="deliveryOutside">التوصيل خارج الدار البيضاء (درهم)</label><input id="deliveryOutside" type="number" min="0" step="1" value="35"><p class="field-help">رسوم التوصيل للمدن الأخرى.</p></div>
+<div><label for="storeCurrency">العملة</label><select id="storeCurrency"><option value="MAD">الدرهم المغربي (MAD)</option></select><p class="field-help">العملة المعتمدة في الأسعار.</p></div>
+<div><label for="storeName">اسم المتجر</label><input id="storeName" value="MODARK STORE"><p class="field-help">الاسم الذي يظهر في لوحة الإدارة.</p></div>
+</div>
+<div class="actions"><button id="saveStoreSettings" class="btn" type="button">حفظ الإعدادات على هذا الجهاز</button><button id="loadStoreSettings" class="btn secondary" type="button">استرجاع المحفوظ</button></div>
+<div id="settingsMsg" class="muted"></div>
+<div class="notice">حالياً تُحفظ هذه الإعدادات في المتصفح الذي تستعمله فقط. لكي يستعملها المتجر تلقائياً عند كل الزوار ومن أجهزة مختلفة، نحتاج لاحقاً إلى ربطها بجدول إعدادات في Supabase.</div>
+</div>
+</section>
 </section></main>
 <script>
-const SB_URL='https://eivxmuchexrknypjagrk.supabase.co';
-const SB_KEY='sb_publishable_ByeATJnx-oE4LKTJN6PmVg_BwiYvdJW';
-const supabaseClient=window.supabase.createClient(
- localStorage.getItem('modark_sb_url')||SB_URL,
- localStorage.getItem('modark_sb_key')||SB_KEY
-);
-async function checkAdmin(){
- const {data:{session}}=await supabaseClient.auth.getSession();
- if(!session){document.getElementById('pageContent')?.classList.add('hidden');document.getElementById('loginBox')?.classList.remove('hidden');return false;}
- return true;
-}
-async function signIn(){
- const email=document.getElementById('loginEmail').value.trim();
- const password=document.getElementById('loginPassword').value;
- const msg=document.getElementById('loginMsg');msg.textContent='جارٍ تسجيل الدخول...';
- const {error}=await supabaseClient.auth.signInWithPassword({email,password});
- if(error){msg.textContent='تعذر الدخول: '+error.message;return;}
- location.reload();
-}
-async function logoutAdmin(){await supabaseClient.auth.signOut();location.href='admin.html';}
+const $=id=>document.getElementById(id);const DEFAULT_URL='https://eivxmuchexrknypjagrk.supabase.co';const DEFAULT_KEY='sb_publishable_ByeATJnx-oE4LKTJN6PmVg_BwiYvdJW';
+let client=null,rows=[],imageItems=[],objectUrls=[];
+const categoryNames={men:'رجال',women:'نساء',kids:'أطفال',acc:'إكسسوارات'};
+function say(id,text,type=''){const el=$(id);el.textContent=text;el.className=type;}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function getConfig(){return{url:localStorage.getItem('modark_sb_url')||DEFAULT_URL,key:localStorage.getItem('modark_sb_key')||DEFAULT_KEY};}
+function init(){const c=getConfig();if(!c.url||!c.key){$('setup').classList.remove('hidden');return;}client=window.supabase.createClient(c.url,c.key);client.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard();});client.auth.getSession().then(({data})=>data.session?showDashboard():showLogin());}
+function showLogin(){$('setup').classList.add('hidden');$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');}
+async function showDashboard(){const {data:{session}}=await client.auth.getSession();if(!session)return showLogin();$('setup').classList.add('hidden');$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');$('adminEmail').textContent='';await loadProducts();}
+$('connect').onclick=()=>{const url=$('url').value.trim(),key=$('key').value.trim();if(!/^https:\/\/.+\.supabase\.co$/.test(url)||!key)return say('setupMsg','تحقق من رابط المشروع والمفتاح.','error');localStorage.setItem('modark_sb_url',url);localStorage.setItem('modark_sb_key',key);location.reload();};
+$('signin').onclick=async()=>{say('loginMsg','جارٍ تسجيل الدخول...');const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)say('loginMsg','تعذر الدخول: '+error.message,'error');else{say('loginMsg','تم تسجيل الدخول.','success');await showDashboard();}};
+$('logout').onclick=async()=>{await client.auth.signOut();$('logout').classList.add('hidden');$('adminEmail').textContent='';showLogin();};
+function updateStats(){const n=rows.length,a=rows.filter(p=>p.available!==false).length;$('total').textContent=n;$('available').textContent=a;$('unavailable').textContent=n-a;$('featuredCount').textContent=rows.filter(p=>!!p.featured).length;$('homeTotal').textContent=n;$('homeAvailable').textContent=a;$('homeUnavailable').textContent=n-a;$('homeFeatured').textContent=rows.filter(p=>!!p.featured).length;}
+async function loadProducts(){say('formMsg','');$('productList').innerHTML='<div class="empty">جارٍ تحميل المنتجات...</div>';const {data,error}=await client.from('products').select('*').order('created_at',{ascending:false});if(error){$('productList').innerHTML='<div class="empty">تعذر تحميل المنتجات: '+escapeHTML(error.message)+'</div>';return;}rows=data||[];updateStats();renderProducts();}
+function renderProducts(){const q=$('search').value.trim().toLowerCase(),cat=$('filterCategory').value,stock=$('filterStock').value;const filtered=rows.filter(p=>(!q||String(p.name||'').toLowerCase().includes(q))&&(!cat||p.category===cat)&&(stock===''||(stock==='yes'?p.available!==false:p.available===false)));$('shownCount').textContent=filtered.length+' منتج';$('productList').innerHTML=filtered.map(p=>{const img=(Array.isArray(p.image_urls)&&p.image_urls[0])||p.image_url;return `<article class="product"><img class="thumb" src="${img?escapeHTML(img):''}" alt="" onerror="this.style.visibility='hidden'"><div class="meta"><b>${escapeHTML(p.name)}</b><small>${Number(p.price||0).toLocaleString('fr-MA')} درهم · ${escapeHTML(categoryNames[p.category]||p.category||'')}</small><small>${Array.isArray(p.sizes)?escapeHTML(p.sizes.join('، ')):escapeHTML(p.sizes||'')} · ${(Array.isArray(p.image_urls)?p.image_urls.length:(p.image_url?1:0))} صورة</small><span class="pill ${p.available===false?'off':''}">${p.available===false?'غير متوفر':'متوفر'}</span></div><div class="p-actions"><button class="btn secondary" data-edit="${escapeHTML(p.id)}">تعديل</button><button class="btn danger" data-delete="${escapeHTML(p.id)}">حذف</button></div></article>`;}).join('')||'<div class="empty">لا توجد منتجات مطابقة للبحث.</div>';}
+$('search').oninput=renderProducts;$('filterCategory').onchange=renderProducts;$('filterStock').onchange=renderProducts;$('refresh').onclick=loadProducts;
+$('productList').onclick=async e=>{const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit){const p=rows.find(x=>String(x.id)===String(edit));if(!p)return;fillForm(p);$('editorPanel').scrollIntoView({behavior:'smooth',block:'start'});}if(del){if(!confirm('هل تريد حذف هذا المنتج نهائياً؟'))return;const {error}=await client.from('products').delete().eq('id',del);if(error)alert('تعذر الحذف: '+error.message);else{if(String($('pid').value)===String(del))resetForm();await loadProducts();}}};
+function cleanupUrls(){objectUrls.forEach(URL.revokeObjectURL);objectUrls=[];}
+function normalizeItems(){return imageItems.map(x=>x.kind==='file'?{kind:'file',file:x.file}:{kind:'url',url:x.url});}
+function renderImages(){cleanupUrls();const grid=$('imageGrid');grid.innerHTML=imageItems.map((item,i)=>{const src=item.kind==='file'?URL.createObjectURL(item.file):item.url;if(item.kind==='file')objectUrls.push(src);return `<div class="image-item ${i===0?'main':''}"><img src="${escapeHTML(src)}" alt="صورة المنتج"><div class="img-label">${i===0?'★ الصورة الرئيسية':`الصورة ${i+1}`}</div><div class="img-buttons"><button type="button" data-up="${i}" ${i===0?'disabled':''}>↑</button><button type="button" data-down="${i}" ${i===imageItems.length-1?'disabled':''}>↓</button><button type="button" data-main="${i}">رئيسية</button><button type="button" class="remove" data-remove="${i}">حذف</button></div></div>`;}).join('');}
+$('images').onchange=()=>{const files=Array.from($('images').files||[]);const allowed=['image/jpeg','image/png','image/webp'];const invalid=files.find(f=>!allowed.includes(f.type)||f.size>5*1024*1024);if(invalid){say('formMsg','ملف غير مقبول: استعمل JPG أو PNG أو WEBP، وبحجم لا يتجاوز 5MB للصورة.','error');$('images').value='';return;}if(imageItems.length+files.length>12){say('formMsg','الحد الأقصى هو 12 صورة للمنتج.','error');$('images').value='';return;}files.forEach(file=>imageItems.push({kind:'file',file}));$('images').value='';renderImages();say('formMsg','تمت إضافة '+files.length+' صورة للمعاينة.','success');};
+$('imageGrid').onclick=e=>{const t=e.target;const index=['up','down','main','remove'].map(k=>t.dataset[k]).find(v=>v!==undefined);if(index===undefined)return;const i=Number(index);if(t.dataset.up!==undefined&&i>0)[imageItems[i-1],imageItems[i]]=[imageItems[i],imageItems[i-1]];else if(t.dataset.down!==undefined&&i<imageItems.length-1)[imageItems[i+1],imageItems[i]]=[imageItems[i],imageItems[i+1]];else if(t.dataset.main!==undefined&&i>0)imageItems.unshift(imageItems.splice(i,1)[0]);else if(t.dataset.remove!==undefined)imageItems.splice(i,1);renderImages();};
+function fillForm(p){resetForm(false);$('pid').value=p.id;$('name').value=p.name||'';$('category').value=p.category||'men';$('price').value=p.price??'';$('oldPrice').value=p.old_price??'';$('sizes').value=Array.isArray(p.sizes)?p.sizes.join(','):p.sizes||'';$('description').value=p.description||'';$('stock').checked=p.available!==false;$('featured').checked=!!p.featured;const urls=Array.isArray(p.image_urls)&&p.image_urls.length?p.image_urls:(p.image_url?[p.image_url]:[]);imageItems=urls.map(url=>({kind:'url',url}));renderImages();$('formTitle').textContent='تعديل المنتج';say('formMsg','يمكنك ترتيب الصور أو إضافة صور جديدة ثم حفظ التعديلات.');}
+function resetForm(clearMessage=true){$('productForm').reset();$('pid').value='';imageItems=[];cleanupUrls();renderImages();$('formTitle').textContent='إضافة منتج';if(clearMessage)say('formMsg','');}
+$('new').onclick=()=>{resetForm();$('editorPanel').scrollIntoView({behavior:'smooth',block:'start'});};$('cancel').onclick=()=>resetForm();$('cancel2').onclick=()=>resetForm();
+$('productForm').onsubmit=async e=>{e.preventDefault();if(!client)return;$('save').disabled=true;say('formMsg','جارٍ رفع الصور وحفظ المنتج...');try{const finalUrls=[];for(const item of imageItems){if(item.kind==='url'){finalUrls.push(item.url);continue;}const ext=(item.file.name.split('.').pop()||'jpg').toLowerCase();const path=`${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;const {error:uploadError}=await client.storage.from('product-images').upload(path,item.file,{upsert:false,contentType:item.file.type});if(uploadError)throw new Error('فشل رفع صورة: '+uploadError.message);const {data}=client.storage.from('product-images').getPublicUrl(path);finalUrls.push(data.publicUrl);}
+const sizes=$('sizes').value.split(',').map(s=>s.trim()).filter(Boolean);const record={name:$('name').value.trim(),category:$('category').value,price:Number($('price').value),old_price:$('oldPrice').value?Number($('oldPrice').value):null,sizes,description:$('description').value.trim(),image_url:finalUrls[0]||null,image_urls:finalUrls,available:$('stock').checked,featured:$('featured').checked};const id=$('pid').value;const result=id?await client.from('products').update(record).eq('id',id):await client.from('products').insert(record);if(result.error)throw new Error(result.error.message);say('formMsg','تم حفظ المنتج والصور بنجاح.','success');resetForm(false);say('formMsg','تم حفظ المنتج والصور بنجاح.','success');await loadProducts();}catch(err){say('formMsg','لم يتم الحفظ: '+(err.message||'خطأ غير معروف'),'error');}finally{$('save').disabled=false;}};
 
-(async()=>{const ok=await checkAdmin();if(ok)document.getElementById('pageContent').classList.remove('hidden');})();
+function openAdminTab(tabId){
+ document.querySelectorAll('.tab-page').forEach(s=>s.classList.toggle('active',s.id===tabId));
+ document.querySelectorAll('.tab-nav [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabId));
+ if(tabId==='productsPage')loadProducts();
+ if(tabId==='settingsPage')loadStoreSettings();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab-nav [data-tab]').forEach(b=>b.addEventListener('click',()=>openAdminTab(b.dataset.tab)));
+document.querySelectorAll('[data-open-tab]').forEach(b=>b.addEventListener('click',()=>openAdminTab(b.dataset.openTab)));
+function loadStoreSettings(){
+ const s=JSON.parse(localStorage.getItem('modark_store_settings')||'{}');
+ $('storeWhatsApp').value=s.whatsapp||'';
+ $('deliveryInside').value=s.inside??20;
+ $('deliveryOutside').value=s.outside??35;
+ $('storeCurrency').value=s.currency||'MAD';
+ $('storeName').value=s.name||'MODARK STORE';
+ $('settingsMsg').textContent='تم تحميل الإعدادات المحفوظة على هذا الجهاز.';
+}
+$('saveStoreSettings').onclick=()=>{
+ const s={whatsapp:$('storeWhatsApp').value.trim(),inside:Number($('deliveryInside').value||0),outside:Number($('deliveryOutside').value||0),currency:$('storeCurrency').value,name:$('storeName').value.trim()};
+ localStorage.setItem('modark_store_settings',JSON.stringify(s));
+ $('settingsMsg').textContent='تم حفظ الإعدادات على هذا الجهاز.';
+};
+$('loadStoreSettings').onclick=loadStoreSettings;
 
+init();
 </script></body></html>
