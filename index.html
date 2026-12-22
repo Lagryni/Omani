@@ -256,7 +256,24 @@ $("open").onclick=function(){$("drawer").classList.add("open")};
 [$("size"),$("sort"),$("stock")].forEach(function(el){el.onchange=route});
 window.addEventListener("hashchange",function(){route();window.scrollTo(0,0)});
 $("f").onsubmit=function(e){e.preventDefault();var t=cr(),f=e.target;
-var m="طلب جديد 🛒\n"+cart.map(function(c){return "• "+prod(c.id).n+(c.s==="-"?"":" – المقاس "+c.s)+" × "+c.q}).join("\n")+"\nالمجموع: "+t+" د.م\nالاسم: "+f.n.value+"\nالهاتف: "+f.p.value+"\nالمدينة: "+f.c.value+"\nالعنوان: "+f.a.value+"\nالدفع عند الاستلام";
+var m="🛒 طلب جديد من MODARK STORE\\n\\n"+
+"تفاصيل المنتجات:\\n"+
+cart.map(function(c,i){
+ var x=prod(c.id);
+ return (i+1)+") "+x.n+"\\n"+
+        "   المقاس: "+(c.s==="-"?"مقاس موحد":c.s)+"\\n"+
+        "   الكمية: "+c.q+" قطعة\\n"+
+        "   ثمن الوحدة: "+x.p+" درهم\\n"+
+        "   المجموع: "+(x.p*c.q)+" درهم";
+}).join("\\n\\n--------------------\\n\\n")+
+"\\n\\n--------------------\\n"+
+"المجموع الإجمالي: "+t+" درهم\\n\\n"+
+"معلومات الزبون:\\n"+
+"الاسم: "+f.n.value+"\\n"+
+"الهاتف: "+f.p.value+"\\n"+
+"المدينة: "+f.c.value+"\\n"+
+"العنوان: "+f.a.value+"\\n"+
+"طريقة الدفع: عند الاستلام";
 window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank");
 cart=[];cr();f.reset();$("drawer").classList.remove("open")};
 route();cr();applyLanguage();
