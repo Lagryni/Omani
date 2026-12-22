@@ -1,63 +1,339 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171717"><title>MODARK STORE — الرئيسية</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
-:root{--bg:#f4f1ec;--paper:#fff;--ink:#211e1b;--muted:#817a72;--line:#e9e2d9;--accent:#a85f35;--dark:#171717;--green:#237a50;--red:#a83232}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}button,input,select{font:inherit}.hidden{display:none!important}
-.top{background:var(--dark);color:white;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}.brand{font-weight:900}.brand small{display:block;color:#c8b9ad;font-size:11px;font-weight:400}
-.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#eee8e1;color:var(--ink)}.muted{color:var(--muted);font-size:13px;line-height:1.7}
-.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 12px 34px #24170e0b}.login{max-width:440px;margin:8vh auto}.wrap{max-width:1320px;margin:20px auto;padding:0 16px}
-input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
-.app-shell{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px;max-width:1320px;margin:22px auto;padding:0 16px;align-items:start}
-.sidebar{background:#1b1917;color:white;border-radius:18px;padding:16px;position:sticky;top:82px;min-height:calc(100vh - 105px)}
-.side-brand{font-weight:900;font-size:17px;padding:8px 10px 18px;border-bottom:1px solid #39332e;margin-bottom:12px}.side-brand small{display:block;color:#c6b8aa;font-weight:400;font-size:11px;margin-top:4px}
-.side-nav{display:grid;gap:6px}.side-nav a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;color:#ddd5ce;text-decoration:none;font-size:14px}.side-nav a:hover,.side-nav a.active{background:#a85f35;color:white}
-.side-foot{border-top:1px solid #39332e;margin-top:18px;padding-top:12px}.page-content{min-width:0}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:17px}.head h2{margin:0}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.stat{padding:16px;border:1px solid var(--line);border-radius:15px;background:white}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{padding:18px;border:1px solid var(--line);border-radius:15px;background:white}.tile h3{margin:0 0 6px}.tile p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
-.notice{padding:13px 15px;border-radius:12px;background:#f7f0e9;color:#6d482f;font-size:13px;line-height:1.8;margin:12px 0}
-#msg{font-size:13px;line-height:1.7;margin-top:10px}.success{color:var(--green)}.error{color:var(--red)}
-@media(max-width:760px){.app-shell{display:block;margin:12px auto;padding:0 10px}.sidebar{position:static;min-height:0;margin-bottom:12px;padding:10px}.side-brand{padding:4px 8px 10px;margin-bottom:8px}.side-nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:3px}.side-nav a{white-space:nowrap;padding:9px 11px;font-size:12px}.side-foot{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.panel{padding:15px}}
-</style></head><body>
-<header class="top"><div class="brand">MODARK STORE <small>لوحة إدارة المتجر</small></div><div style="display:flex;gap:9px;align-items:center"><span id="adminEmail" class="muted" style="color:#ddd"></span><button id="logout" class="btn secondary">خروج</button></div></header>
-<section id="login" class="panel login hidden"><h2>تسجيل دخول الإدارة</h2><p class="muted">سجّل الدخول بحساب الإدارة الموجود في Supabase Auth.</p><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"><div style="margin-top:14px"><button id="signin" class="btn">دخول</button></div><div id="msg"></div></section>
-<div id="app" class="app-shell hidden"><aside class="sidebar"><div class="side-brand">MODARK STORE<small>مركز إدارة المتجر</small></div><nav class="side-nav"><a class="active" href="admin.html"><span>⌂</span>الرئيسية</a><a class="" href="products.html"><span>▣</span>المنتجات</a><a class="" href="orders.html"><span>🛒</span>الطلبات</a><a class="" href="customers.html"><span>♙</span>الزبائن</a><a class="" href="settings.html"><span>⚙</span>الإعدادات</a></nav><div class="side-foot"><div style="font-size:12px;color:#c6b8aa">لوحة الإدارة</div><div id="sideEmail" style="font-size:12px;overflow-wrap:anywhere;margin-top:6px"></div></div></aside><main class="page-content">
-<div class="head"><div><h2>الرئيسية</h2><p class="muted">نظرة عامة على متجر MODARK STORE.</p></div><a class="btn" href="products.html" style="text-decoration:none">＋ إدارة المنتجات</a></div>
-<div class="stats">
-<div class="stat"><span>كل المنتجات</span><b id="total">—</b></div><div class="stat"><span>متوفرة</span><b id="available">—</b></div><div class="stat"><span>غير متوفرة</span><b id="unavailable">—</b></div><div class="stat"><span>الأكثر مبيعاً</span><b id="featured">—</b></div>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>MODARK STORE</title>
+<meta name="claude:search" content="عمران التجارة الإلكترونية: متجر إلكتروني مغربي لبيع الأحذية الرياضية (سنيكرز). صفحة رئيسية وصفحة خاصة لكل فئة: رجال، نساء، أطفال، إكسسوارات، مع فلتر المقاس والتوفر، سلة، وطلب بالدفع عند الاستلام عبر واتساب.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--surface:#f4f4f5;--text:#111;--muted:#666;--accent:#e11d48;--line:#e4e4e7}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="dark"]{--bg:#111214;--surface:#1c1d21;--text:#f4f4f5;--muted:#a1a1aa;--accent:#fb4569;--line:#2c2d33}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.promo{background:var(--accent);color:#fff;text-align:center;padding:8px;font-size:14px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;z-index:5;flex-wrap:wrap}
+header a.logo{color:var(--text);text-decoration:none;font-weight:700;font-size:18px}
+.site-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.site-tools select,.toolbtn{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;text-decoration:none;white-space:nowrap}
+.toolbtn{cursor:pointer}
+@media(max-width:560px){.site-tools{width:100%;justify-content:space-between}.site-tools select,.toolbtn{font-size:12px;padding:7px 8px}.admin-link{display:inline-block}}
+nav{display:flex;gap:12px;flex-wrap:wrap;order:3;width:100%;overflow-x:auto}
+@media (min-width:760px){nav{order:0;width:auto}}
+nav a{color:var(--muted);text-decoration:none;font-size:15px;padding:4px 2px;border-bottom:2px solid transparent;white-space:nowrap}
+nav a.on{color:var(--text);border-color:var(--accent)}
+button{font:inherit;cursor:pointer}
+.cartbtn{background:var(--text);color:var(--bg);border:0;border-radius:20px;padding:8px 14px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(135deg,#111827,#be123c);color:#fff;border-radius:16px;padding:40px 20px;text-align:center;margin-bottom:20px}
+.hero h2{margin:0 0 8px;font-size:28px}.hero p{margin:0 0 18px;opacity:.9}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border:0;border-radius:10px;padding:10px 22px}
+.hero .btn{background:#fff;color:#111}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:24px}
+.feat div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;font-size:14px}
+.feat span{display:block;font-size:26px}
+h3.sec{margin:20px 0 12px;font-size:20px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.cats a{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 10px;text-align:center;color:var(--text);text-decoration:none;font-weight:600}
+.cats a span{display:block;font-size:34px;margin-bottom:4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar select,.bar label{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.product-link{display:block;color:inherit;text-decoration:none;cursor:pointer}.product-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.details{max-width:760px;margin:10px auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}.detail-img{width:100%;height:320px;max-height:70vw;object-fit:contain;background:var(--bg);display:block}.gallery{position:relative;background:var(--bg)}.gallery img{touch-action:pan-y}.gallery-nav{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:38px;height:38px;background:#0009;color:#fff;font-size:22px}.gallery-prev{right:10px}.gallery-next{left:10px}.gallery-dots{display:flex;justify-content:center;gap:7px;padding:10px}.gallery-dots button{width:8px;height:8px;border:0;border-radius:50%;padding:0;background:#aaa}.gallery-dots button.on{background:var(--accent);transform:scale(1.3)}.gallery-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px;background:var(--surface);scrollbar-width:thin}.gallery-thumbs button{flex:0 0 64px;width:64px;height:64px;padding:3px;border:2px solid transparent;border-radius:9px;background:var(--bg);overflow:hidden}.gallery-thumbs button.on{border-color:var(--accent)}.gallery-thumbs img{width:100%;height:100%;object-fit:contain;display:block}.gallery-count{position:absolute;bottom:12px;left:12px;background:#0009;color:#fff;border-radius:20px;padding:4px 9px;font-size:12px}.gallery .detail-img{object-fit:contain}.quantity-box{display:flex;align-items:center;gap:10px;margin:14px 0}.quantity-box input{width:100px;text-align:center}.detail-body{padding:18px}.detail-body h2{margin:4px 0 10px}.detail-desc{color:var(--muted);line-height:1.8;white-space:pre-wrap}.detail-sizes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.detail-sizes button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 14px}.detail-sizes button.on{background:var(--text);color:var(--bg)}.backlink{display:inline-block;margin:8px 0 14px;color:var(--accent);text-decoration:none}.img{height:120px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative}
+.tag{position:absolute;top:8px;right:8px;background:var(--accent);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px}
+.tag.out{background:#555}
+.info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.name{font-size:14px;font-weight:600;line-height:1.3}
+.price b{color:var(--accent)}
+.price s{color:var(--muted);font-size:12px;margin-inline-start:6px}
+.sizes{display:flex;flex-wrap:wrap;gap:4px}
+.sizes button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:12px}
+.sizes button.on{background:var(--text);color:var(--bg)}
+.add{margin-top:auto;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px}
+.add:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
+.drawer.open{display:block}
+.panel{position:absolute;top:0;bottom:0;left:0;width:min(400px,100%);background:var(--bg);padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;width:26px;height:26px}
+form{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+input,textarea{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;width:100%}
+.total{font-weight:700;margin:10px 0}
+.note{color:var(--muted);font-size:12px}
+.x{background:none;border:0;color:var(--text);font-size:22px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+footer a{color:var(--muted);margin:0 6px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="promo">🚚 التوصيل لجميع المدن · الدفع عند الاستلام</div>
+<header>
+<a class="logo" href="#home">👟 MODARK STORE</a>
+<nav id="nav"></nav>
+<div class="site-tools">
+<select id="language" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
+<button class="toolbtn" id="themeToggle" type="button">☀️ الوضع النهاري</button>
+<a class="toolbtn admin-link" href="MODARK_STORE_admin_pro.html">⚙️ إدارة المتجر</a>
+<button class="cartbtn" id="open">السلة (<span id="cnt">0</span>)</button>
 </div>
-<div class="grid">
-<div class="tile"><h3>📦 المنتجات</h3><p>إضافة منتجات جديدة، تعديل الأسعار والمقاسات، وإدارة حتى 12 صورة لكل منتج.</p><p style="margin-top:12px"><a href="products.html">فتح إدارة المنتجات ←</a></p></div>
-<div class="tile"><h3>🛒 الطلبات</h3><p>صفحة مخصصة لتجهيز إدارة الطلبات وحالاتها. يلزم ربطها بجدول الطلبات الفعلي في قاعدة البيانات.</p><p style="margin-top:12px"><a href="orders.html">فتح الطلبات ←</a></p></div>
-<div class="tile"><h3>👥 الزبائن</h3><p>عرض معلومات الزبائن وسجل الطلبات بعد تحديد جدول الزبائن أو الطلبات الموجود في قاعدة البيانات.</p><p style="margin-top:12px"><a href="customers.html">فتح الزبائن ←</a></p></div>
-<div class="tile"><h3>⚙️ إعدادات المتجر</h3><p>إعداد رقم WhatsApp ورسوم التوصيل ومعلومات التواصل.</p><p style="margin-top:12px"><a href="settings.html">فتح الإعدادات ←</a></p></div>
-</div><div id="dashMsg" class="muted" style="margin-top:14px"></div>
-</main></div>
-<script>
-const SUPABASE_URL='https://eivxmuchexrknypjagrk.supabase.co';
-const SUPABASE_KEY='sb_publishable_ByeATJnx-oE4LKTJN6PmVg_BwiYvdJW';
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
-function message(t,c=''){const el=$('msg');if(el){el.textContent=t;el.className=c;}}
-function showLogin(){if($('login'))$('login').classList.remove('hidden');if($('app'))$('app').classList.add('hidden');}
-async function checkAuth(){
- const {data:{session}}=await client.auth.getSession();
- if(!session){showLogin();return false;}
- if($('login'))$('login').classList.add('hidden');
- if($('app'))$('app').classList.remove('hidden');
- if($('adminEmail'))$('adminEmail').textContent=session.user.email||'Admin';
- if($('sideEmail'))$('sideEmail').textContent=session.user.email||'Admin';
- return true;
-}
-if($('signin'))$('signin').onclick=async()=>{
- message('جارٍ تسجيل الدخول...');
- const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
- if(error){message('تعذر تسجيل الدخول: '+error.message,'error');return;}
- location.reload();
-};
-if($('logout'))$('logout').onclick=async()=>{await client.auth.signOut();location.href='admin.html';};
-client.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin();});
+</header>
+<main>
+<section id="v-home">
+<div class="hero"><h2>سنيكرز بأثمنة صادمة 🔥</h2><p>رجال · نساء · أطفال · إكسسوارات · الدفع عند الاستلام</p><a class="btn" href="#men">تسوق الآن</a></div>
+<div class="feat"><div><span>🚚</span>توصيل لجميع المدن</div><div><span>💵</span>الدفع عند الاستلام</div><div><span>🔄</span>إمكانية التبديل</div><div><span>💬</span>خدمة عبر واتساب</div></div>
+<h3 class="sec">تسوق حسب الفئة</h3>
+<div class="cats" id="cats"></div>
+<h3 class="sec">الأكثر مبيعاً</h3>
+<div class="grid" id="g-home"></div>
+</section>
+<section id="v-detail" class="hide"><a class="backlink" href="#home">← الرجوع للتسوق</a><div id="product-detail"></div></section>
+<section id="v-cat" class="hide">
+<h2 style="margin:4px 0" id="ctitle"></h2>
+<p class="note" id="count"></p>
+<div class="bar">
+<select id="size"></select>
+<select id="sort"><option value="0">الأكثر مبيعاً</option><option value="1">الثمن: من الأقل</option><option value="2">الثمن: من الأعلى</option></select>
+<label><input type="checkbox" id="stock" style="width:auto"> المتوفر فقط</label>
+</div>
+<div class="grid" id="g-col"></div>
+</section>
+</main>
+<footer id="foot"></footer>
 
-(async()=>{if(await checkAuth()){
-const {data,error}=await client.from('products').select('id,available,featured');
-if(error){$('dashMsg').textContent='تعذر تحميل الإحصائيات: '+error.message;}
-else{const r=data||[];$('total').textContent=r.length;$('available').textContent=r.filter(x=>x.available!==false).length;$('unavailable').textContent=r.filter(x=>x.available===false).length;$('featured').textContent=r.filter(x=>!!x.featured).length;}
-}})();</script></body></html>
+<div class="drawer" id="drawer"><div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">سلة المشتريات</h2><button class="x" id="close">×</button></div>
+<div id="items"></div>
+<div class="total" id="total"></div>
+<form id="f">
+<input name="n" placeholder="الاسم الكامل" required>
+<input name="p" type="tel" placeholder="رقم الهاتف" required pattern="[0-9+ ]{9,15}">
+<input name="c" placeholder="المدينة" required>
+<textarea name="a" rows="2" placeholder="العنوان" required></textarea>
+<button class="add" type="submit">تأكيد الطلب (الدفع عند الاستلام)</button>
+<div class="note">غادي يتفتح واتساب بالطلب جاهز، غير كتصيفطو.</div>
+</form>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+
+// Safe storage wrapper: some Android content:// viewers block localStorage.
+var safeStore={get:function(k,fallback){try{var v=localStorage.getItem(k);return v===null?fallback:v}catch(e){return fallback}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){} }};
+
+// Internationalisation: Arabic, French and English.
+var LANGS={
+ar:{
+"🚚 التوصيل لجميع المدن · الدفع عند الاستلام":"🚚 التوصيل لجميع المدن · الدفع عند الاستلام","السلة":"السلة","☀️ الوضع النهاري":"☀️ الوضع النهاري","🌙 الوضع الليلي":"🌙 الوضع الليلي","⚙️ إدارة المتجر":"⚙️ إدارة المتجر",
+"الرئيسية":"الرئيسية","رجال":"رجال","نساء":"نساء","أطفال":"أطفال","إكسسوارات":"إكسسوارات","سنيكرز بأثمنة صادمة 🔥":"سنيكرز بأثمنة صادمة 🔥","رجال · نساء · أطفال · إكسسوارات · الدفع عند الاستلام":"رجال · نساء · أطفال · إكسسوارات · الدفع عند الاستلام",
+"تسوق الآن":"تسوق الآن","توصيل لجميع المدن":"توصيل لجميع المدن","الدفع عند الاستلام":"الدفع عند الاستلام","إمكانية التبديل":"إمكانية التبديل","خدمة عبر واتساب":"خدمة عبر واتساب","تسوق حسب الفئة":"تسوق حسب الفئة","الأكثر مبيعاً":"الأكثر مبيعاً",
+"المجموعة: ":"المجموعة: ","كل المقاسات":"كل المقاسات","المقاس ":"المقاس ","الثمن: من الأقل":"الثمن: من الأقل","الثمن: من الأعلى":"الثمن: من الأعلى","المتوفر فقط":"المتوفر فقط","منتج":"منتج","منتجات":"منتجات",
+"اضغط لمشاهدة التفاصيل واختيار المقاس":"اضغط لمشاهدة التفاصيل واختيار المقاس","نفدت الكمية":"نفدت الكمية","غير متوفر":"غير متوفر","أضف للسلة":"أضف للسلة","أضف إلى السلة":"أضف إلى السلة","← الرجوع للتسوق":"← الرجوع للتسوق",
+"هذا المنتج غير متوفر حالياً.":"هذا المنتج غير متوفر حالياً.","لا يوجد وصف إضافي لهذا المنتج حالياً.":"لا يوجد وصف إضافي لهذا المنتج حالياً.","اختر المقاس":"اختر المقاس","مقاس موحد":"مقاس موحد","سلة المشتريات":"سلة المشتريات","السلة فارغة.":"السلة فارغة.",
+"المجموع: ":"المجموع: ","(+ التوصيل حسب المدينة)":"(+ التوصيل حسب المدينة)","الاسم الكامل":"الاسم الكامل","رقم الهاتف":"رقم الهاتف","المدينة":"المدينة","العنوان":"العنوان","تأكيد الطلب (الدفع عند الاستلام)":"تأكيد الطلب (الدفع عند الاستلام)",
+"غادي يتفتح واتساب بالطلب جاهز، غير كتصيفطو.":"غادي يتفتح واتساب بالطلب جاهز، غير كتصيفطو.","© 2026 MODARK STORE":"© 2026 MODARK STORE","لا توجد نتائج.":"لا توجد نتائج.","ثمن صادم":"ثمن صادم","تخفيض":"تخفيض","كمية محدودة":"كمية محدودة"
+},
+fr:{
+"🚚 التوصيل لجميع المدن · الدفع عند الاستلام":"🚚 Livraison dans toutes les villes · Paiement à la livraison","السلة":"Panier","☀️ الوضع النهاري":"☀️ Mode clair","🌙 الوضع الليلي":"🌙 Mode sombre","⚙️ إدارة المتجر":"⚙️ Administration",
+"الرئيسية":"Accueil","رجال":"Hommes","نساء":"Femmes","أطفال":"Enfants","إكسسوارات":"Accessoires","سنيكرز بأثمنة صادمة 🔥":"Des sneakers à prix incroyables 🔥","رجال · نساء · أطفال · إكسسوارات · الدفع عند الاستلام":"Hommes · Femmes · Enfants · Accessoires · Paiement à la livraison",
+"تسوق الآن":"Acheter maintenant","توصيل لجميع المدن":"Livraison dans toutes les villes","الدفع عند الاستلام":"Paiement à la livraison","إمكانية التبديل":"Échange possible","خدمة عبر واتساب":"Assistance WhatsApp","تسوق حسب الفئة":"Acheter par catégorie","الأكثر مبيعاً":"Meilleures ventes",
+"المجموعة: ":"Collection : ","كل المقاسات":"Toutes les tailles","المقاس ":"Taille ","الثمن: من الأقل":"Prix : croissant","الثمن: من الأعلى":"Prix : décroissant","المتوفر فقط":"Disponibles uniquement","منتج":"produit","منتجات":"produits",
+"اضغط لمشاهدة التفاصيل واختيار المقاس":"Voir les détails et choisir la taille","نفدت الكمية":"Épuisé","غير متوفر":"Indisponible","أضف للسلة":"Ajouter au panier","أضف إلى السلة":"Ajouter au panier","← الرجوع للتسوق":"← Retour à la boutique",
+"هذا المنتج غير متوفر حالياً.":"Ce produit n’est pas disponible actuellement.","لا يوجد وصف إضافي لهذا المنتج حالياً.":"Aucune description supplémentaire pour le moment.","اختر المقاس":"Choisissez une taille","مقاس موحد":"Taille unique","سلة المشتريات":"Votre panier","السلة فارغة.":"Votre panier est vide.",
+"المجموع: ":"Total : ","(+ التوصيل حسب المدينة)":"(livraison selon la ville)","الاسم الكامل":"Nom complet","رقم الهاتف":"Téléphone","المدينة":"Ville","العنوان":"Adresse","تأكيد الطلب (الدفع عند الاستلام)":"Confirmer la commande (paiement à la livraison)",
+"غادي يتفتح واتساب بالطلب جاهز، غير كتصيفطو.":"WhatsApp s’ouvrira avec votre commande prête à être envoyée.","© 2026 MODARK STORE":"© 2026 MODARK STORE","لا توجد نتائج.":"Aucun résultat.","ثمن صادم":"Prix choc","تخفيض":"Promotion","كمية محدودة":"Stock limité"
+},
+en:{
+"🚚 التوصيل لجميع المدن · الدفع عند الاستلام":"🚚 Delivery to all cities · Cash on delivery","السلة":"Cart","☀️ الوضع النهاري":"☀️ Light mode","🌙 الوضع الليلي":"🌙 Dark mode","⚙️ إدارة المتجر":"⚙️ Store admin",
+"الرئيسية":"Home","رجال":"Men","نساء":"Women","أطفال":"Kids","إكسسوارات":"Accessories","سنيكرز بأثمنة صادمة 🔥":"Amazing sneaker prices 🔥","رجال · نساء · أطفال · إكسسوارات · الدفع عند الاستلام":"Men · Women · Kids · Accessories · Cash on delivery",
+"تسوق الآن":"Shop now","توصيل لجميع المدن":"Delivery to all cities","الدفع عند الاستلام":"Cash on delivery","إمكانية التبديل":"Exchange available","خدمة عبر واتساب":"WhatsApp support","تسوق حسب الفئة":"Shop by category","الأكثر مبيعاً":"Best sellers",
+"المجموعة: ":"Collection: ","كل المقاسات":"All sizes","المقاس ":"Size ","الثمن: من الأقل":"Price: low to high","الثمن: من الأعلى":"Price: high to low","المتوفر فقط":"In stock only","منتج":"product","منتجات":"products",
+"اضغط لمشاهدة التفاصيل واختيار المقاس":"View details and choose a size","نفدت الكمية":"Sold out","غير متوفر":"Unavailable","أضف للسلة":"Add to cart","أضف إلى السلة":"Add to cart","← الرجوع للتسوق":"← Back to shop",
+"هذا المنتج غير متوفر حالياً.":"This product is currently unavailable.","لا يوجد وصف إضافي لهذا المنتج حالياً.":"No additional description is available yet.","اختر المقاس":"Choose a size","مقاس موحد":"One size","سلة المشتريات":"Shopping cart","السلة فارغة.":"Your cart is empty.",
+"المجموع: ":"Total: ","(+ التوصيل حسب المدينة)":"(delivery fee depends on the city)","الاسم الكامل":"Full name","رقم الهاتف":"Phone number","المدينة":"City","العنوان":"Address","تأكيد الطلب (الدفع عند الاستلام)":"Confirm order (cash on delivery)",
+"غادي يتفتح واتساب بالطلب جاهز، غير كتصيفطو.":"WhatsApp will open with your order ready to send.","© 2026 MODARK STORE":"© 2026 MODARK STORE","لا توجد نتائج.":"No results found.","ثمن صادم":"Hot price","تخفيض":"Sale","كمية محدودة":"Limited stock"
+}};
+var currentLang=safeStore.get("modark_language","ar");
+function tr(v){
+ var d=LANGS[currentLang]||LANGS.ar;if(Object.prototype.hasOwnProperty.call(d,v))return d[v];
+ for(var l of ["fr","en"]){for(var pair of Object.entries(LANGS[l]))if(pair[1]===v&&d[pair[0]])return d[pair[0]];}
+ return v;
+}
+function applyLanguage(){
+ document.documentElement.lang=currentLang;document.documentElement.dir=currentLang==="ar"?"rtl":"ltr";
+ var walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+ nodes.forEach(function(n){var old=n.nodeValue,t=old.trim();if(!t)return;var v=tr(t);
+ if(v===t){var keys=Object.keys(LANGS.ar).sort(function(a,b){return b.length-a.length;});for(var ki=0;ki<keys.length;ki++){var k=keys[ki];if(k.length>2&&t.indexOf(k)===0&&LANGS[currentLang][k]){v=LANGS[currentLang][k]+t.slice(k.length);break;}}}
+ if(v!==t)n.nodeValue=old.replace(t,v);});
+ document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(function(e){e.placeholder=tr(e.placeholder)});
+ document.querySelectorAll("option").forEach(function(e){e.textContent=tr(e.textContent)});
+ $("language").value=currentLang;
+ var theme=document.documentElement.getAttribute("data-theme")||"dark";
+ $("themeToggle").textContent=theme==="dark"?tr("☀️ الوضع النهاري"):tr("🌙 الوضع الليلي");
+}
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);safeStore.set("modark_theme",t);applyLanguage();}
+
+// ⚙️ الإعدادات: رقم واتساب (بدون +)، الفئات، والمنتجات
+var WA="212710562554";
+// ضع هنا نفس Project URL و anon/publishable key المستخدمين في لوحة الإدارة.
+var SB_URL="https://eivxmuchexrknypjagrk.supabase.co"; var SB_KEY="sb_publishable_ByeATJnx-oE4LKTJN6PmVg_BwiYvdJW";
+var C={men:{t:"رجال",e:"👟",z:[40,41,42,43,44]},women:{t:"نساء",e:"👠",z:[36,37,38,39,40,41]},kids:{t:"أطفال",e:"🧒",z:[28,30,32,34,35]},acc:{t:"إكسسوارات",e:"🧢",z:[]}};
+// k=الفئة، s=المقاسات المتوفرة، a=1 (منتج بدون مقاس)، b=1 (الأكثر مبيعاً)
+var P=[
+{id:1,k:"men",n:"سنيكرز كلاسيك – أبيض كامل",p:79,o:0,t:"ثمن صادم",c:"#e5e7eb",s:[40,41,42,43,44],b:1},
+{id:2,k:"men",n:"سنيكرز رانر – أسود وأبيض",p:109,o:0,t:"ثمن صادم",c:"#374151",s:[40,41,42,43]},
+{id:3,k:"men",n:"سنيكرز كامبوس – أسود وصمغ",p:99,o:129,t:"تخفيض",c:"#92400e",s:[41,42,43,44],b:1},
+{id:4,k:"men",n:"سنيكرز ميد – رمادي وأبيض",p:69,o:99,t:"تخفيض",c:"#9ca3af",s:[40,42,44]},
+{id:5,k:"men",n:"سنيكرز لو – أزرق وأبيض",p:69,o:0,t:"",c:"#3b82f6",s:[40,41,42,43,44]},
+{id:6,k:"men",n:"سنيكرز سبيد – أسود كامل",p:89,o:0,t:"ثمن صادم",c:"#111827",s:[41,42,43,44]},
+{id:7,k:"men",n:"سنيكرز ريترو – كحلي وأبيض",p:109,o:0,t:"",c:"#1e3a8a",s:[]},
+{id:8,k:"men",n:"سنيكرز بريميوم – أبيض وأسود",p:219,o:0,t:"كمية محدودة",c:"#d1d5db",s:[40,41,42]},
+{id:9,k:"women",n:"سنيكرز نسائي – وردي وأبيض",p:89,o:119,t:"تخفيض",c:"#f9a8d4",s:[36,37,38,39],b:1},
+{id:10,k:"women",n:"سنيكرز نسائي – أبيض كامل",p:79,o:0,t:"ثمن صادم",c:"#e5e7eb",s:[36,37,38,39,40]},
+{id:11,k:"women",n:"سنيكرز نسائي – لافندر وأبيض",p:69,o:0,t:"",c:"#c4b5fd",s:[37,38,39,40,41]},
+{id:12,k:"women",n:"سنيكرز نسائي – بيج وذهبي",p:99,o:0,t:"",c:"#d6b88a",s:[]},
+{id:13,k:"kids",n:"حذاء أطفال – أزرق وأبيض",p:59,o:79,t:"تخفيض",c:"#60a5fa",s:[28,30,32,34],b:1},
+{id:14,k:"kids",n:"حذاء أطفال – وردي",p:59,o:0,t:"",c:"#f9a8d4",s:[28,30,32,35]},
+{id:15,k:"kids",n:"حذاء أطفال – أسود وأبيض",p:65,o:0,t:"ثمن صادم",c:"#374151",s:[32,34,35]},
+{id:16,k:"acc",n:"جوارب رياضية (3 أزواج)",p:25,o:0,t:"",c:"#e5e7eb",s:[],a:1,e:"🧦"},
+{id:17,k:"acc",n:"حقيبة ظهر رياضية",p:79,o:99,t:"تخفيض",c:"#111827",s:[],a:1,e:"🎒",b:1},
+{id:18,k:"acc",n:"قبعة كاب – أسود",p:35,o:0,t:"",c:"#374151",s:[],a:1,e:"🧢"}
+];
+var cart=[],pick={};
+try{cart=JSON.parse(safeStore.get("cart","[]"))}catch(e){cart=[]}
+function save(){safeStore.set("cart",JSON.stringify(cart))}
+var $=function(i){return document.getElementById(i)};
+function ok(x){return x.a||x.s.length}
+function prod(id){return P.filter(function(p){return p.id==id})[0]}
+function productImages(x){
+ var a=Array.isArray(x.image_urls)?x.image_urls:[];
+ if(!a.length&&x.image_url)a=[x.image_url];
+ return a.filter(function(v){return typeof v==="string"&&v.trim()});
+}
+function galleryHTML(x){
+ var imgs=productImages(x);
+ if(!imgs.length)return '<div class="detail-img" style="height:260px;display:grid;place-items:center;font-size:90px">'+(x.e||C[x.k].e)+'</div>';
+ return '<div class="gallery" data-gallery><img class="detail-img" data-gallery-img src="'+imgs[0]+'" alt="'+x.n+'">'+
+ (imgs.length>1?'<button type="button" class="gallery-nav gallery-prev" data-gallery-prev aria-label="الصورة السابقة">›</button><button type="button" class="gallery-nav gallery-next" data-gallery-next aria-label="الصورة التالية">‹</button><span class="gallery-count" data-gallery-count>1 / '+imgs.length+'</span><div class="gallery-thumbs">'+imgs.map(function(url,i){return '<button type="button" data-gallery-thumb="'+i+'" class="'+(i===0?'on':'')+'" aria-label="عرض الصورة '+(i+1)+'"><img src="'+url+'" alt=""></button>'}).join('')+'</div>':'')+
+ '<div hidden data-gallery-data="'+encodeURIComponent(JSON.stringify(imgs))+'"></div></div>';
+}
+function setupGallery(){
+ var g=document.querySelector("[data-gallery]");if(!g)return;
+ var data=g.querySelector("[data-gallery-data]");
+ var imgs=JSON.parse(decodeURIComponent(data.getAttribute("data-gallery-data"))),idx=0,img=g.querySelector("[data-gallery-img]");
+ function show(n){
+  idx=(n+imgs.length)%imgs.length;
+  img.src=imgs[idx];
+  g.querySelectorAll("[data-gallery-thumb]").forEach(function(b,i){b.classList.toggle("on",i===idx)});
+  var count=g.querySelector("[data-gallery-count]");
+  if(count)count.textContent=(idx+1)+" / "+imgs.length;
+ }
+ var p=g.querySelector("[data-gallery-prev]"),n=g.querySelector("[data-gallery-next]");
+ if(p)p.onclick=function(){show(idx-1)};
+ if(n)n.onclick=function(){show(idx+1)};
+ g.querySelectorAll("[data-gallery-thumb]").forEach(function(b){b.onclick=function(){show(+b.dataset.galleryThumb)}});
+ var sx=0;
+ g.addEventListener("touchstart",function(e){sx=e.changedTouches[0].clientX},{passive:true});
+ g.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35)show(idx+(dx<0?1:-1))},{passive:true});
+}
+
+function card(x){var out=!ok(x),url='#product/'+encodeURIComponent(String(x.id)),cover=productImages(x)[0]||x.image_url||"";
+return '<div class="card"><a class="product-link" href="'+url+'"><div class="img" style="background:'+x.c+'33">'+(cover?'<img src="'+cover+'" alt="'+x.n+'" style="width:100%;height:100%;object-fit:cover">':(x.e||C[x.k].e))+(out?'<span class="tag out">نفدت الكمية</span>':x.t?'<span class="tag">'+x.t+'</span>':'')+'</div><div class="info"><div class="name">'+x.n+'</div><div class="price"><b>'+x.p+' د.م</b>'+(x.o?'<s>'+x.o+'</s>':'')+'</div><span class="note">اضغط لمشاهدة التفاصيل واختيار المقاس</span></div></a><div class="info" style="padding-top:0"><button class="add" data-a="'+x.id+'"'+(out?' disabled':'')+'>'+(out?'غير متوفر':'أضف للسلة')+'</button></div></div>'}
+var nv='<a href="#home" id="n-home">الرئيسية</a>',cs='',ft='<a href="#home">الرئيسية</a>';
+Object.keys(C).forEach(function(k){nv+='<a href="#'+k+'" id="n-'+k+'">'+C[k].t+'</a>';cs+='<a href="#'+k+'"><span>'+C[k].e+'</span>'+C[k].t+'</a>';ft+='<a href="#'+k+'">'+C[k].t+'</a>'});
+$("nav").innerHTML=nv;$("cats").innerHTML=cs;$("foot").innerHTML=ft+'<br>© 2026 MODARK STORE';
+var cur="";
+$("language").addEventListener("change",function(){currentLang=this.value;safeStore.set("modark_language",currentLang);applyLanguage();route();cr();});
+$("themeToggle").addEventListener("click",function(){setTheme((document.documentElement.getAttribute("data-theme")||"dark")==="dark"?"light":"dark");});
+currentLang=LANGS[currentLang]?currentLang:"ar";
+setTheme(safeStore.get("modark_theme","dark"));
+function route(){
+var h=location.hash.slice(1);
+var pm=h.match(/^product\/(.+)$/);
+if(pm){var id=decodeURIComponent(pm[1]),x=prod(id);$("v-home").classList.add("hide");$("v-cat").classList.add("hide");$("v-detail").classList.remove("hide");["home"].concat(Object.keys(C)).forEach(function(v){$("n-"+v).classList.remove("on")});
+if(!x){$("product-detail").innerHTML='<p>هذا المنتج غير متوفر حالياً.</p>';return}
+var out=!ok(x),sizes=x.a?[]:x.s;
+$("product-detail").innerHTML='<article class="details">'+galleryHTML(x)+'<div class="detail-body"><p class="note">'+C[x.k].t+'</p><h2>'+x.n+'</h2><div class="price"><b>'+x.p+' د.م</b> '+(x.o?'<s>'+x.o+' د.م</s>':'')+'</div><p class="detail-desc">'+(x.description||'لا يوجد وصف إضافي لهذا المنتج حالياً.')+'</p>'+(sizes.length?'<h3>اختر المقاس</h3><div class="detail-sizes">'+sizes.map(function(z){return '<button type="button" data-p="'+x.id+'" data-s="'+z+'" class="'+(pick[x.id]==z?'on':'')+'">'+z+'</button>'}).join('')+'</div>':'<p class="note">مقاس موحد</p>')+'<div class="quantity-box"><label for="detail-quantity">الكمية:</label><input id="detail-quantity" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="الكمية المطلوبة"></div><button class="add" data-a="'+x.id+'" '+(out?'disabled':'')+'>'+(out?'غير متوفر':'أضف إلى السلة')+'</button><p class="note">يمكنك اختيار أي كمية أكبر من 7، ثم إضافتها دفعة واحدة إلى السلة.</p><p class="note">الدفع عند الاستلام · التوصيل لجميع المدن</p></div></article>';
+setupGallery();
+return}
+$("v-detail").classList.add("hide");
+if(h==="collection")h="men";if(!C[h])h="home";
+$("v-home").classList.toggle("hide",h!=="home");$("v-cat").classList.toggle("hide",h==="home");
+["home"].concat(Object.keys(C)).forEach(function(v){$("n-"+v).classList.toggle("on",v===h)});
+if(h==="home"){$("g-home").innerHTML=P.filter(function(x){return x.b&&ok(x)}).map(card).join("");cur="";return}
+var sz=$("size");
+if(cur!==h){cur=h;sz.innerHTML='<option value="">كل المقاسات</option>'+C[h].z.map(function(s){return '<option value="'+s+'">المقاس '+s+'</option>'}).join('');sz.style.display=C[h].z.length?"":"none";$("stock").checked=false;$("sort").value="0"}
+$("ctitle").textContent="المجموعة: "+C[h].t;
+var f=sz.value,st=$("stock").checked,so=$("sort").value;
+var l=P.filter(function(x){return x.k===h&&(!f||x.s.indexOf(+f)>-1)&&(!st||ok(x))});
+if(so==1)l.sort(function(a,b){return a.p-b.p});if(so==2)l.sort(function(a,b){return b.p-a.p});
+$("count").textContent=l.length+" منتج";
+$("g-col").innerHTML=l.map(card).join("")||"<p>لا توجد نتائج.</p>"}
+function cr(){
+cart=cart.filter(function(c){return !!prod(c.id)});
+var n=0,t=0;$("items").innerHTML=cart.map(function(c,i){var x=prod(c.id);n+=c.q;t+=c.q*x.p;
+return '<div class="row"><span>'+x.n+'<br><span class="note">'+(c.s==="-"?"":"المقاس "+c.s+" · ")+x.p+' د.م</span></span><span><button data-m="'+i+'">−</button> '+c.q+' <button data-pl="'+i+'">+</button></span></div>'}).join('')||'<p class="note">السلة فارغة.</p>';
+$("cnt").textContent=n;$("total").textContent=n?"المجموع: "+t+" د.م (+ التوصيل حسب المدينة)":"";
+$("f").style.display=n?"flex":"none";save();return t}
+document.addEventListener("click",function(e){var d=e.target.dataset;
+if(d.p){pick[d.p]=d.s;route()}
+if(d.a){var x=prod(d.a),s=x.a?"-":pick[d.a];if(!s){e.target.textContent="اختر المقاس أولاً";setTimeout(route,1200);return}
+var qty=1;if(location.hash.indexOf("#product/")===0){var qi=$("detail-quantity");qty=qi?Math.max(1,Math.floor(Number(qi.value)||1)):1}var h=cart.filter(function(c){return c.id==d.a&&c.s==s})[0];h?h.q+=qty:cart.push({id:d.a,s:s,q:qty});cr();$("drawer").classList.add("open")}
+if(d.m!==undefined){if(--cart[d.m].q<1)cart.splice(d.m,1);cr()}
+if(d.pl!==undefined){cart[d.pl].q++;cr()}
+if(e.target.id=="close"||e.target.id=="drawer")$("drawer").classList.remove("open")});
+$("open").onclick=function(){$("drawer").classList.add("open")};
+[$("size"),$("sort"),$("stock")].forEach(function(el){el.onchange=route});
+window.addEventListener("hashchange",function(){route();window.scrollTo(0,0)});
+$("f").onsubmit=function(e){e.preventDefault();var t=cr(),f=e.target;
+var m="🛒 طلب جديد من MODARK STORE\n\n"+
+"تفاصيل المنتجات:\n"+
+cart.map(function(c,i){
+ var x=prod(c.id);
+ return x.n+"\n"+
+        "   المقاس: "+(c.s==="-"?"مقاس موحد":c.s)+"\n"+
+        "   الكمية: "+c.q+" قطعة\n"+
+        "   ثمن الوحدة: "+x.p+" درهم\n"+
+        "   المجموع: "+(x.p*c.q)+" درهم";
+}).join("\n\n--------------------\n\n")+
+"\n\n--------------------\n"+
+"المجموع الإجمالي: "+t+" درهم\n\n"+
+"معلومات الزبون:\n"+
+"الاسم: "+f.n.value+"\n"+
+"الهاتف: "+f.p.value+"\n"+
+"المدينة: "+f.c.value+"\n"+
+"العنوان: "+f.a.value+"\n"+
+"طريقة الدفع: عند الاستلام";
+window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank");
+cart=[];cr();f.reset();$("drawer").classList.remove("open")};
+route();cr();applyLanguage();
+// Prevent the translation observer from reacting to its own DOM updates.
+var languageObserver = new MutationObserver(function(){
+  languageObserver.disconnect();
+  try { applyLanguage(); }
+  finally { languageObserver.observe(document.body,{childList:true,subtree:true,characterData:true}); }
+});
+languageObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+
+// تحميل منتجات Supabase عند إعداد الاتصال؛ تبقى المنتجات التجريبية كخطة بديلة.
+async function loadCloudProducts(){
+ if(!SB_URL||!SB_KEY||!window.supabase)return;
+ try{
+  var sb=window.supabase.createClient(SB_URL,SB_KEY);
+  var result=await sb.from("products").select("*").eq("available",true).order("created_at",{ascending:false});
+  if(result.error)throw result.error;
+  if(!result.data||!result.data.length)return;
+  P=result.data.map(function(r){
+   var cat=C[r.category]?r.category:"men";
+   return {id:r.id,k:cat,n:r.name,p:Number(r.price||0),o:Number(r.old_price||0),t:r.featured?"الأكثر مبيعاً":"",c:"#e8e2da",s:Array.isArray(r.sizes)?r.sizes.map(Number):[],b:!!r.featured,a:cat==="acc"&&(!r.sizes||!r.sizes.length),image_url:r.image_url||"",image_urls:Array.isArray(r.image_urls)?r.image_urls:(r.image_url?[r.image_url]:[]),description:r.description||""};
+  });
+  route();cr();
+ }catch(err){console.warn("Supabase products could not be loaded:",err.message)}
+}
+loadCloudProducts();
+</script>
+</body>
+</html>
